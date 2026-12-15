@@ -312,6 +312,7 @@
     background:var(--surface-2); font-size:12px;
   }
   .live-fare-results .lf-cat{ font-weight:600; color:var(--ink); }
+  .live-fare-results .lf-beds{ font-weight:400; color:var(--ink-dim); margin-left:6px; font-size:11px; }
   .live-fare-results .lf-price{ color:var(--accent); font-weight:700; }
   .live-fare-results .lf-continue{
     display:inline-block; margin-top:4px; font-size:12px; color:var(--accent);
@@ -687,6 +688,7 @@
       live_fare_error:"Couldn't load live prices right now",
       live_fare_note_with_vehicle:"Includes the selected vehicle category — same route, date and size as this quote.",
       live_fare_note_passenger_only:"Passenger-only price — select a vehicle category above to include the vehicle.",
+      live_fare_bed:"bed", live_fare_beds:"beds",
       hint_accom:"Exact codes read off your GNV agent portal (Tanger–Genova search) — not the public gnv.it site. Fares shown there were for that one sailing/date, so no price is pre-filled here; check the live fare each time. Méridionale's own codes weren't checked, so verify separately for the TNG–BCN route.",
       field_fare_quoted:"Fare quoted (EUR)", hint_fare_quoted:"Vehicle + driver, one way, as shown on the carrier's booking site",
       btn_generate_quotation:"Generate quotation", whatsapp_eyebrow:"WhatsApp-ready message",
@@ -759,6 +761,7 @@
       live_fare_error:"Impossibile caricare i prezzi in tempo reale ora",
       live_fare_note_with_vehicle:"Include la categoria di veicolo selezionata — stessa rotta, data e dimensione di questo preventivo.",
       live_fare_note_passenger_only:"Prezzo solo passeggero — seleziona una categoria di veicolo sopra per includerlo.",
+      live_fare_bed:"letto", live_fare_beds:"letti",
       hint_accom:"Codici esatti letti dal tuo portale agenti GNV (ricerca Tangeri–Genova) — non dal sito pubblico gnv.it. Le tariffe mostrate lì erano per quella specifica partenza/data, quindi qui non viene precompilato alcun prezzo; controlla sempre la tariffa in tempo reale. I codici di Méridionale non sono stati verificati, quindi controllali separatamente per la rotta TNG–BCN.",
       field_fare_quoted:"Tariffa indicata (EUR)", hint_fare_quoted:"Veicolo + autista, sola andata, come indicato sul sito di prenotazione del vettore",
       btn_generate_quotation:"Genera preventivo", whatsapp_eyebrow:"Messaggio pronto per WhatsApp",
@@ -831,6 +834,7 @@
       live_fare_error:"تعذر تحميل الأسعار المباشرة الآن",
       live_fare_note_with_vehicle:"يشمل فئة المركبة المحددة — نفس المسار والتاريخ والحجم لهذا العرض.",
       live_fare_note_passenger_only:"سعر الراكب فقط — اختر فئة مركبة أعلاه لتضمين المركبة.",
+      live_fare_bed:"سرير", live_fare_beds:"أسرّة",
       hint_accom:"رموز دقيقة مأخوذة من بوابة وكلاء GNV الخاصة بك (بحث طنجة–جنوة) — وليس من موقع gnv.it العام. الأسعار المعروضة هناك كانت لتلك الرحلة/التاريخ المحدد فقط، لذلك لا يتم تعبئة أي سعر هنا مسبقًا؛ تحقق من السعر المباشر في كل مرة. لم يتم التحقق من رموز Méridionale الخاصة بها، لذا تحقق منها بشكل منفصل لمسار TNG–BCN.",
       field_fare_quoted:"السعر المعروض (يورو)", hint_fare_quoted:"المركبة + السائق، اتجاه واحد، كما هو موضح على موقع حجز الناقل",
       btn_generate_quotation:"إنشاء عرض السعر", whatsapp_eyebrow:"رسالة جاهزة لواتساب",
@@ -1078,7 +1082,10 @@ function closeNewClient(){
         const groups = data.groups.map(group => {
           const groupLabel = (GNV_GROUP_LABEL[group.code] && GNV_GROUP_LABEL[group.code][LANG]) || group.name;
           const items = group.items.map(item => {
-            return `<div class="lf-row"><span class="lf-cat">${item.name}</span><span class="lf-price">€${Math.round(item.priceOffer)}</span></div>`;
+            const beds = (group.code !== "PLA" && item.nbeds)
+              ? `<span class="lf-beds">${item.nbeds} ${item.nbeds === 1 ? t("live_fare_bed") : t("live_fare_beds")}</span>`
+              : "";
+            return `<div class="lf-row"><span class="lf-cat">${item.name}${beds}</span><span class="lf-price">€${Math.round(item.priceOffer)}</span></div>`;
           }).join("");
           return `<div class="lf-group"><div class="lf-group-title">${groupLabel}</div>${items}</div>`;
         }).join("");
