@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morchid Travel CRM (fare-check demo, no client data)</title>
+<title>Morchid Travel CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-2:#EAF4FB;
+    --border:#CFE3F0;
+    --ink:#10161C;
+    --ink-dim:#5B6B78;
+    --accent:#0078BB;
+    --accent-light:#97D3F9;
+    --accent-dark:#00517E;
+    --accent-ink:#FFFFFF;
+    --stamp:#00517E;
+    --st-requested:#878D96;
+    --st-quoted:#B9801F;
+    --st-confirmed:#0078BB;
+    --st-booked:#2E7D4F;
+    --st-urgent:#B23B3B;
+    --shadow: 0 1px 2px rgba(16,22,28,.06), 0 8px 24px -12px rgba(0,120,187,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0A1620;
+      --surface:#0F1E2B;
+      --surface-2:#122A3C;
+      --border:#1E3B50;
+      --ink:#F0F6FA;
+      --ink-dim:#8FA9BB;
+      --accent:#5CB8E4;
+      --accent-light:#97D3F9;
+      --accent-dark:#BFE5FB;
+      --accent-ink:#06141D;
+      --stamp:#97D3F9;
+      --st-requested:#8A99A6;
+      --st-quoted:#D9A74A;
+      --st-confirmed:#5CB8E4;
+      --st-booked:#4CAF7A;
+      --st-urgent:#E27070;
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px -12px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A1620;
+    --surface:#0F1E2B;
+    --surface-2:#122A3C;
+    --border:#1E3B50;
+    --ink:#F0F6FA;
+    --ink-dim:#8FA9BB;
+    --accent:#5CB8E4;
+    --accent-light:#97D3F9;
+    --accent-dark:#BFE5FB;
+    --accent-ink:#06141D;
+    --stamp:#97D3F9;
+    --st-requested:#8A99A6;
+    --st-quoted:#D9A74A;
+    --st-confirmed:#5CB8E4;
+    --st-booked:#4CAF7A;
+    --st-urgent:#E27070;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px -12px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Work Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size:14px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:"Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+    font-weight:700; text-wrap:balance; margin:0;
+  }
+  .mono{ font-family:"IBM Plex Mono", ui-monospace, Menlo, monospace; font-variant-numeric:tabular-nums; }
+  .eyebrow{
+    font-family:"Barlow Condensed", sans-serif; font-weight:600;
+    text-transform:uppercase; letter-spacing:.09em; font-size:11.5px; color:var(--ink-dim);
+  }
+  button{ font-family:inherit; cursor:pointer; }
+  a{ color:inherit; }
+  ::selection{ background:var(--accent); color:var(--accent-ink); }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .shell{ display:grid; grid-template-columns:230px 1fr; min-height:100vh; border-top:4px solid var(--accent); }
+
+  /* ---- Sidebar ---- */
+  .sidebar{
+    background:var(--surface); border-right:1px solid var(--border);
+    padding:22px 16px; display:flex; flex-direction:column; gap:28px;
+  }
+  .brand{ padding:0 6px; }
+  .brand .mark{ font-size:27px; font-weight:800; letter-spacing:-.01em; line-height:1; color:var(--accent); font-family:"Barlow Condensed", sans-serif; }
+  .brand .mark span{ color:var(--ink); font-weight:600; }
+  .brand .route-line{
+    margin-top:6px; font-family:"IBM Plex Mono"; font-size:10.5px; color:var(--ink-dim);
+    letter-spacing:.03em;
+  }
+  nav.main-nav{ display:flex; flex-direction:column; gap:2px; }
+  nav.main-nav button{
+    all:unset; display:flex; align-items:center; gap:10px;
+    padding:9px 10px; border-radius:7px; font-size:12.5px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.04em;
+    font-family:"Barlow Condensed", sans-serif;
+    color:var(--ink-dim);
+  }
+  nav.main-nav button .ico{ font-size:15px; width:18px; text-align:center; }
+  nav.main-nav button:hover{ background:var(--surface-2); color:var(--ink); }
+  nav.main-nav button[aria-current="true"]{ background:var(--accent); color:var(--accent-ink); }
+  nav.main-nav button[aria-current="true"] .ico{ filter:none; }
+
+  .sidebar-foot{ margin-top:auto; }
+  .new-quote-btn{
+    all:unset; display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; padding:11px 10px; border-radius:8px;
+    background:var(--accent); color:var(--accent-ink); font-weight:600; font-size:13.5px;
+    box-shadow:var(--shadow);
+  }
+  .new-quote-btn:hover{ filter:brightness(1.06); }
+  .lang-select{
+    margin-top:10px; width:100%; padding:8px 10px; border-radius:7px;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--ink);
+    font-size:12.5px; font-family:"Work Sans", sans-serif; cursor:pointer;
+  }
+
+  /* ---- RTL ---- */
+  html[dir="rtl"] .sidebar{ border-right:none; border-left:1px solid var(--border); }
+  html[dir="rtl"] .drawer{
+    right:auto; left:0; border-left:none; border-right:1px solid var(--border);
+    transform:translateX(-100%);
+  }
+  html[dir="rtl"] .drawer.open{ transform:translateX(0); }
+  html[dir="rtl"] .drawer-close{ right:auto; left:22px; }
+
+  /* ---- Main ---- */
+  main{ padding:28px 34px 60px; max-width:1180px; }
+  .page-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+  .page-head h1{ font-size:30px; }
+  .page-head .sub{ color:var(--ink-dim); font-size:13px; margin-top:4px; }
+  .search-box{
+    display:flex; align-items:center; gap:8px; background:var(--surface);
+    border:1px solid var(--border); border-radius:8px; padding:8px 12px; min-width:230px;
+  }
+  .search-box input{ all:unset; flex:1; font-size:13.5px; color:var(--ink); }
+  .search-box input::placeholder{ color:var(--ink-dim); }
+
+  section.view{ display:none; }
+  section.view.active{ display:block; }
+
+  /* ---- Stat tiles ---- */
+  .stat-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+  .stat-tile{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .stat-tile .n{ font-family:"IBM Plex Mono"; font-size:30px; font-weight:500; line-height:1; }
+  .stat-tile .label{ margin-top:8px; font-size:12.5px; color:var(--ink-dim); }
+  .stat-tile.urgent .n{ color:var(--st-urgent); }
+  .stat-tile.confirmed .n{ color:var(--st-confirmed); }
+  .stat-tile.paid .n{ color:var(--st-booked); }
+  .stat-tile.outstanding .n{ color:var(--st-quoted); }
+  .finance-table{ width:100%; border-collapse:collapse; margin-top:10px; }
+  .finance-table th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-dim); padding:8px 10px; border-bottom:1px solid var(--border); }
+  .finance-table td{ padding:9px 10px; border-bottom:1px solid var(--border); font-size:13.5px; }
+  .finance-table tr:last-child td{ border-bottom:none; }
+  .pay-btn{ all:unset; cursor:pointer; font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:6px; background:var(--surface-2); border:1px solid var(--border); color:var(--ink-dim); }
+  .pay-btn:hover{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .paid-pill{ font-size:11px; font-weight:600; padding:3px 8px; border-radius:20px; background:color-mix(in srgb, var(--st-booked) 16%, transparent); color:var(--st-booked); }
+  .unpaid-pill{ font-size:11px; font-weight:600; padding:3px 8px; border-radius:20px; background:color-mix(in srgb, var(--st-quoted) 16%, transparent); color:var(--st-quoted); }
+
+  /* ---- Kanban ---- */
+  .board{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:start; }
+  .col{ background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px; min-height:120px; }
+  .col-head{ display:flex; align-items:center; justify-content:space-between; padding:4px 6px 10px; }
+  .col-head .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+  .col-count{ font-family:"IBM Plex Mono"; font-size:11.5px; color:var(--ink-dim); }
+  .card-stack{ display:flex; flex-direction:column; gap:8px; }
+
+  .ticket{
+    background:var(--surface); border:1px solid var(--border); border-radius:9px;
+    padding:12px 13px; box-shadow:var(--shadow); position:relative; cursor:pointer;
+  }
+  .ticket:hover{ border-color:var(--accent); }
+  .ticket .top-row{ display:flex; justify-content:space-between; align-items:flex-start; gap:6px; }
+  .ticket .name{ font-weight:600; font-size:13.5px; }
+  .ticket .route{ font-family:"IBM Plex Mono"; font-size:11px; color:var(--accent); font-weight:500; }
+  .ticket .meta{ margin-top:6px; display:flex; flex-wrap:wrap; gap:6px 10px; font-size:11.5px; color:var(--ink-dim); }
+  .ticket .meta .mono{ color:var(--ink); }
+  .ticket .price{ font-family:"IBM Plex Mono"; font-weight:500; }
+  .ticket .advance{
+    all:unset; margin-top:10px; display:block; width:100%; text-align:center;
+    font-size:11px; font-weight:600; padding:6px; border-radius:6px;
+    background:var(--bg); color:var(--ink-dim); border:1px dashed var(--border);
+  }
+  .ticket .advance:hover{ color:var(--ink); border-color:var(--accent); }
+  .chip{
+    display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:600;
+    padding:2px 7px; border-radius:100px; text-transform:uppercase; letter-spacing:.03em;
+  }
+  .chip.urgent{ background:color-mix(in srgb, var(--st-urgent) 16%, transparent); color:var(--st-urgent); }
+  .chip.alert{ background:color-mix(in srgb, var(--st-confirmed) 16%, transparent); color:var(--st-confirmed); margin-top:8px; }
+  .cat-chip{ cursor:help; }
+  .cat-chip.confirmed{ background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent); }
+  .cat-chip.review{ background:color-mix(in srgb, var(--st-quoted) 14%, transparent); color:var(--st-quoted); border:1px dashed color-mix(in srgb, var(--st-quoted) 50%, transparent); }
+  .legend-btn{
+    all:unset; display:inline-flex; align-items:center; justify-content:center;
+    width:14px; height:14px; border-radius:50%; background:var(--border); color:var(--surface);
+    font-size:9px; font-weight:700; cursor:pointer; vertical-align:middle; margin-left:3px;
+  }
+  .legend-btn:hover{ background:var(--accent); }
+
+  /* ---- Table ---- */
+  .table-scroll{ overflow-x:auto; border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); }
+  table.clients{ width:100%; min-width:1480px; border-collapse:collapse; background:var(--surface); }
+  table.clients th{
+    text-align:left; font-family:"Barlow Condensed"; font-weight:600; text-transform:uppercase;
+    letter-spacing:.05em; font-size:10.5px; color:var(--ink-dim); padding:11px 13px; border-bottom:1px solid var(--border);
+    background:var(--surface-2); white-space:nowrap;
+  }
+  table.clients th.src{ color:var(--ink-dim); }
+  table.clients th.crm{ color:var(--accent); }
+  table.clients td{ padding:10px 13px; border-bottom:1px solid var(--border); font-size:12.5px; vertical-align:middle; white-space:nowrap; }
+  table.clients tbody tr{ cursor:pointer; }
+  table.clients tbody tr:hover td{ background:var(--surface-2); }
+  table.clients tbody tr:last-child td{ border-bottom:none; }
+  table.clients th:first-child, table.clients td:first-child{
+    position:sticky; left:0; background:var(--surface); z-index:2; box-shadow:1px 0 0 var(--border);
+  }
+  table.clients th:first-child{ background:var(--surface-2); z-index:3; }
+  table.clients tbody tr:hover td:first-child{ background:var(--surface-2); }
+  .col-group-label{ font-size:10px; color:var(--ink-dim); padding:6px 13px 0; text-transform:uppercase; letter-spacing:.06em; font-family:"Barlow Condensed"; }
+  .missing{ color:var(--st-urgent); font-style:italic; }
+  .doc-flag{ display:inline-flex; align-items:center; gap:5px; font-size:12px; }
+  .doc-flag .bar{ width:7px; height:7px; border-radius:50%; background:var(--st-booked); flex:none; }
+  .doc-flag.warn .bar{ background:var(--st-urgent); }
+  .doc-flag.warn{ color:var(--st-urgent); font-weight:500; }
+
+  /* ---- Drawer ---- */
+  .overlay{ position:fixed; inset:0; background:rgba(14,22,32,.45); opacity:0; pointer-events:none; transition:opacity .18s; z-index:40; }
+  .overlay.open{ opacity:1; pointer-events:auto; }
+  .drawer{
+    position:fixed; top:0; right:0; bottom:0; width:420px; max-width:92vw;
+    background:var(--surface); border-left:1px solid var(--border);
+    transform:translateX(100%); transition:transform .22s ease; z-index:41;
+    overflow-y:auto; padding:26px 26px 40px;
+  }
+  .drawer.open{ transform:translateX(0); }
+  .drawer-close{ all:unset; position:absolute; top:20px; right:22px; font-size:18px; color:var(--ink-dim); cursor:pointer; }
+  .drawer h2{ font-size:26px; margin-bottom:2px; }
+  .drawer .route-sub{ font-family:"IBM Plex Mono"; font-size:12px; color:var(--accent); }
+  .field-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px 16px; margin-top:22px; }
+  .field{ display:flex; flex-direction:column; gap:3px; }
+  .field .k{ font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-dim); font-family:"Barlow Condensed"; font-weight:600; }
+  .field .v{ font-size:13.5px; }
+  .field .v.mono{ font-size:13px; }
+  .divider{ height:1px; background:var(--border); margin:22px 0; }
+  .credential-note{
+    margin-top:4px; font-size:11.5px; color:var(--ink-dim); background:var(--surface-2);
+    border:1px solid var(--border); border-radius:8px; padding:10px 12px;
+  }
+  .pin-gate{
+    margin-top:10px; padding:14px; border-radius:9px;
+    background:var(--surface-2); border:1px dashed var(--border);
+  }
+
+  /* ---- Quote builder ---- */
+  .quote-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:24px; align-items:start; }
+  .form-card, .preview-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px;
+    box-shadow:var(--shadow);
+  }
+  .form-row{ display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+  .form-row label{ font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-dim); font-family:"Barlow Condensed"; }
+  .form-row select, .form-row input{
+    all:unset; background:var(--surface-2); border:1px solid var(--border); border-radius:7px;
+    padding:10px 11px; font-size:13.5px; color:var(--ink);
+  }
+  .form-row select:focus, .form-row input:focus{ border-color:var(--accent); }
+  .form-row .hint{ font-size:11px; color:var(--ink-dim); }
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .submit-btn{
+    all:unset; display:inline-flex; align-items:center; gap:8px; margin-top:4px;
+    background:var(--accent); color:var(--accent-ink); font-weight:600; font-size:13.5px;
+    padding:11px 18px; border-radius:8px;
+  }
+  .submit-btn:hover{ filter:brightness(1.05); }
+
+  .live-fare-btn{
+    all:unset; display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface-2); color:var(--accent); font-weight:600; font-size:13px;
+    padding:9px 16px; border-radius:8px; border:1px solid var(--accent);
+  }
+  .live-fare-btn:hover{ background:var(--accent); color:var(--accent-ink); }
+
+  .live-fare-results{ margin-top:10px; }
+  .live-fare-results .lf-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px;
+    background:var(--surface-2); font-size:13px;
+  }
+  .live-fare-results .lf-cat{ font-weight:600; color:var(--ink); }
+  .live-fare-results .lf-price{ color:var(--accent); font-weight:700; }
+  .live-fare-results .lf-continue{
+    display:inline-block; margin-top:4px; font-size:12px; color:var(--accent);
+    text-decoration:none; font-weight:600;
+  }
+  .live-fare-results .lf-continue:hover{ text-decoration:underline; }
+  .live-fare-results .lf-loading, .live-fare-results .lf-error{ font-size:13px; color:var(--ink-dim); padding:6px 2px; }
+
+  .stub{
+    border:1px dashed var(--border); border-radius:10px; padding:18px; background:var(--surface-2);
+    font-family:"IBM Plex Mono"; font-size:12.5px; line-height:1.7; white-space:pre-wrap;
+    color:var(--ink);
+  }
+  .preview-card .eyebrow{ margin-bottom:10px; display:block; }
+  .copy-btn{
+    all:unset; margin-top:14px; display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--border); padding:9px 14px; border-radius:7px; font-size:12.5px;
+    font-weight:600; color:var(--ink);
+  }
+  .copy-btn:hover{ border-color:var(--accent); color:var(--accent); }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(10px);
+    background:var(--ink); color:var(--bg); padding:11px 18px; border-radius:8px;
+    font-size:13px; opacity:0; pointer-events:none; transition:all .2s; z-index:60;
+    box-shadow:var(--shadow);
+  }
+  :root[data-theme="dark"] .toast, @media (prefers-color-scheme: dark){ .toast{} }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:880px){
+    .shell{ grid-template-columns:1fr; }
+    .sidebar{ position:sticky; top:0; z-index:30; flex-direction:row; align-items:center; padding:12px 14px; }
+    .brand .route-line{ display:none; }
+    nav.main-nav{ flex-direction:row; }
+    .sidebar-foot{ margin-top:0; margin-left:auto; }
+    main{ padding:20px 16px 48px; }
+    .stat-row, .board{ grid-template-columns:1fr 1fr; }
+    .quote-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">MORCHID<span>·</span>TRAVEL</div>
+      <div class="route-line">TNG·NDR → GOA·SET·BCN</div>
+    </div>
+    <nav class="main-nav" id="mainNav">
+      <button data-view="dashboard" aria-current="true"><span class="ico">&#9671;</span> <span data-i18n="nav_dashboard">Dashboard</span></button>
+      <button data-view="clients"><span class="ico">&#9776;</span> <span data-i18n="nav_clients">Clients</span></button>
+      <button data-view="pipeline"><span class="ico">&#8942;</span> <span data-i18n="nav_pipeline">Pipeline</span></button>
+      <button data-view="quote"><span class="ico">&#9998;</span> <span data-i18n="nav_quote">New Quotation</span></button>
+      <button data-view="finance"><span class="ico">&#8364;</span> <span data-i18n="nav_finance">Finance</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="new-quote-btn" onclick="showView('quote')"><span data-i18n="btn_new_quotation">+ Quotation</span></button>
+      <select id="langSelect" class="lang-select" onchange="setLang(this.value)">
+        <option value="en">English</option>
+        <option value="it">Italiano</option>
+        <option value="ar">العربية</option>
+      </select>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="dash_title">Dashboard</h1>
+          <div class="sub"><span id="dash-date">Sunday, 14 December 2026</span><span data-i18n="dash_sub_rest"> · real records from your CLIENTI sheet (first 150 rows) — pipeline starts empty, your sheet doesn't track bookings yet</span></div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-tile">
+          <div class="n mono" id="stat-requested">–</div>
+          <div class="label" data-i18n="stat_requested_label">New requests waiting on a quote</div>
+        </div>
+        <div class="stat-tile">
+          <div class="n mono" id="stat-quoted">–</div>
+          <div class="label" data-i18n="stat_quoted_label">Quotes sent, awaiting client reply</div>
+        </div>
+        <div class="stat-tile confirmed">
+          <div class="n mono" id="stat-confirmed">–</div>
+          <div class="label" data-i18n="stat_confirmed_label">Confirmed — ready to book on GNV/Meridionale</div>
+        </div>
+        <div class="stat-tile urgent">
+          <div class="n mono" id="stat-urgent">–</div>
+          <div class="label" data-i18n="stat_urgent_label">Passports expiring within 60 days</div>
+        </div>
+      </div>
+
+      <h2 style="font-size:19px;margin-bottom:12px;" data-i18n="dash_pipeline_heading">Pipeline at a glance</h2>
+      <div class="board" id="dash-board"></div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="view" id="view-clients">
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="clients_title">Clients</h1>
+          <div class="sub" id="clients-sub">150 real clients from your file (first 150 rows) · every column from your sheet is loaded now, including passwords — open a driver and enter the PIN to view those; ⚠ on category means auto-detection wasn't confident, click the row to see why</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="search-box">
+            <span style="color:var(--ink-dim)">&#128269;</span>
+            <input id="clientSearch" data-i18n-ph="search_placeholder" placeholder="Search name, plate, phone, passport…" oninput="renderClients(this.value)">
+          </div>
+          <button class="new-quote-btn" type="button" onclick="openNewClient()">+ <span data-i18n="btn_new_client">New client</span></button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="clients">
+          <thead>
+            <tr>
+              <th class="src" data-i18n="th_fullname">First / Last name</th>
+              <th class="src" data-i18n="th_nation">Nationality</th>
+              <th class="src" data-i18n="th_dob">Date of birth</th>
+              <th class="src" data-i18n="th_passport">Passport</th>
+              <th class="src" data-i18n="th_passport_exp">Passport expiry</th>
+              <th class="src" data-i18n="th_vehicle">Vehicle</th>
+              <th class="crm"><span data-i18n="th_category">Category</span> <button class="legend-btn" onclick="event.stopPropagation(); openLegend();" data-i18n-title="legend_btn_title" title="What do these codes mean?">?</button></th>
+              <th class="src" data-i18n="th_plate">Plate</th>
+              <th class="src" data-i18n="th_phone">Phone</th>
+              <th class="src" data-i18n="th_meridionale_no">Méridionale No.</th>
+              <th class="src">MyGNV</th>
+              <th class="src" data-i18n="th_email">Email</th>
+              <th class="crm" data-i18n="th_route">Route</th>
+              <th class="crm" data-i18n="th_stage">Stage</th>
+              <th class="crm" data-i18n="th_fare">Fare</th>
+            </tr>
+          </thead>
+          <tbody id="clientRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="view" id="view-pipeline">
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="pipeline_title">Pipeline</h1>
+          <div class="sub" data-i18n="pipeline_sub">Empty until you log a quote — go to Clients, open a driver and raise a quotation to add them here</div>
+        </div>
+      </div>
+      <div class="board" id="pipeline-board"></div>
+    </section>
+
+    <!-- NEW QUOTE -->
+    <section class="view" id="view-quote">
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="quote_title">New Quotation</h1>
+          <div class="sub" data-i18n="quote_sub">Check the live fare on MyGNV / Meridionale first, then enter it below</div>
+        </div>
+      </div>
+      <div class="quote-grid">
+        <div class="form-card">
+          <div class="form-row">
+            <label data-i18n="field_driver">Driver</label>
+            <select id="q-client" onchange="onQuoteClientChange()"></select>
+          </div>
+          <div class="form-row">
+            <label><span data-i18n="field_vehicle_category">Vehicle category</span> <button class="legend-btn" type="button" onclick="openLegend()" data-i18n-title="legend_btn_title" title="What do these codes mean?">?</button></label>
+            <select id="q-category"></select>
+            <div class="hint" id="q-category-hint"></div>
+          </div>
+          <div class="two-col">
+            <div class="form-row">
+              <label data-i18n="field_route">Route</label>
+              <select id="q-route">
+                <option value="TNG–GOA">Tanger Med → Genova (GNV)</option>
+                <option value="TNG–SET">Tanger Med → Sète (GNV)</option>
+                <option value="NDR–GOA">Nador → Genova (GNV)</option>
+                <option value="TNG–BCN">Tanger Med → Barcelona (Meridionale)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label data-i18n="field_travel_date">Travel date</label>
+              <input type="date" id="q-date" value="2027-01-12">
+            </div>
+          </div>
+          <div class="form-row">
+            <button class="live-fare-btn" type="button" onclick="checkLiveFare()">&#128269; <span data-i18n="btn_check_live_fare">Check live fare on GNV</span> &#8599;</button>
+            <div class="hint" data-i18n="hint_check_live_fare">Shows the real per-category passenger fare for this exact route and date, pulled live from GNV — not a guess. Vehicle prices still need GNV's own page, since that needs an exact make/model/year this tool can't fill in for you.</div>
+            <div class="live-fare-results" id="liveFareResults"></div>
+          </div>
+          <div class="form-row">
+            <label data-i18n="field_seat_accom">Seat / accommodation</label>
+            <select id="q-accom">
+              <option value="" data-i18n="accom_not_selected">— not selected —</option>
+              <optgroup label="Siège unique">
+                <option value="POL">POL — Fauteuil pullman (Pullman reclining seat)</option>
+              </optgroup>
+              <optgroup label="Cabine intérieure">
+                <option value="4IU">4IU — Lit homme, quadruple intérieure (Interior quad cabin, men's berth)</option>
+                <option value="4ID">4ID — Lit femme, quadruple intérieure (Interior quad cabin, women's berth)</option>
+                <option value="3I">3I — Triple intérieure (Interior triple cabin)</option>
+                <option value="4I">4I — Quadruple intérieure (Interior quad cabin)</option>
+                <option value="4IP">4IP — Intérieure premium 4 lits, late check-out (Interior premium quad cabin, late check-out)</option>
+                <option value="4AI">4AI — 4 lits intérieure animaux, late check-out (Interior quad cabin, pets allowed, late check-out)</option>
+              </optgroup>
+              <optgroup label="Cabine extérieure">
+                <option value="4EO">4EO — Extérieure 4 lits, vue partielle (Exterior quad cabin, partial sea view)</option>
+                <option value="3E">3E — Triple avec vue sur la mer (Exterior triple cabin, sea view)</option>
+                <option value="3EP">3EP — Premium vue mer 3 lits, late check-out (Premium exterior triple cabin, sea view, late check-out)</option>
+                <option value="3ES">3ES — Deluxe vue mer 3 lits, late check-out (Deluxe exterior triple cabin, sea view, late check-out)</option>
+                <option value="3AE">3AE — 3 lits vue mer animaux, late check-out (Exterior triple cabin, sea view, pets allowed, late check-out)</option>
+                <option value="4E">4E — Quadruple avec vue sur la mer (Exterior quad cabin, sea view)</option>
+              </optgroup>
+              <optgroup label="Suite">
+                <option value="SMP">SMP — Suite premium x2, late check-out (Premium suite for 2, late check-out)</option>
+                <option value="SFPP">SFPP — Suite premium x3, late check-out (Premium suite for 3, late check-out)</option>
+                <option value="SFS">SFS — Suite deluxe x3, late check-out (Deluxe suite for 3, late check-out)</option>
+              </optgroup>
+            </select>
+            <div class="hint" data-i18n="hint_accom">Exact codes read off your GNV agent portal (Tanger–Genova search) — not the public gnv.it site. Fares shown there were for that one sailing/date, so no price is pre-filled here; check the live fare each time. Méridionale's own codes weren't checked, so verify separately for the TNG–BCN route.</div>
+          </div>
+          <div class="form-row">
+            <label data-i18n="field_fare_quoted">Fare quoted (EUR)</label>
+            <input type="number" id="q-price" placeholder="e.g. 198" inputmode="decimal">
+            <div class="hint" data-i18n="hint_fare_quoted">Vehicle + driver, one way, as shown on the carrier's booking site</div>
+          </div>
+          <button class="submit-btn" onclick="buildQuote()"><span data-i18n="btn_generate_quotation">Generate quotation</span> <span class="qarrow" id="genQuoteArrow">&#8594;</span></button>
+        </div>
+
+        <div class="preview-card">
+          <span class="eyebrow" data-i18n="whatsapp_eyebrow">WhatsApp-ready message</span>
+          <div class="stub" id="quotePreview" data-i18n="quote_stub_placeholder">Select a driver, route and fare, then press “Generate quotation” to see the message here.</div>
+          <button class="copy-btn" id="copyBtn" onclick="copyQuote()" style="display:none;"><span data-i18n="btn_copy_whatsapp">📋 Copy for WhatsApp</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINANCE -->
+    <section class="view" id="view-finance">
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="finance_title">Finance</h1>
+          <div class="sub" data-i18n="finance_sub">Computed live from quotations raised in this tool · payment status is tracked here, not in your Excel sheet, since your sheet has no "paid" column</div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-tile">
+          <div class="n mono" id="fin-quoted">–</div>
+          <div class="label" data-i18n="fin_quoted_label">Quoted, awaiting client reply</div>
+        </div>
+        <div class="stat-tile confirmed">
+          <div class="n mono" id="fin-confirmed">–</div>
+          <div class="label" data-i18n="fin_confirmed_label">Confirmed / booked total value</div>
+        </div>
+        <div class="stat-tile outstanding">
+          <div class="n mono" id="fin-outstanding">–</div>
+          <div class="label" data-i18n="fin_outstanding_label">Confirmed/booked but not yet paid</div>
+        </div>
+        <div class="stat-tile paid">
+          <div class="n mono" id="fin-paid">–</div>
+          <div class="label" data-i18n="fin_paid_label">Collected</div>
+        </div>
+      </div>
+
+      <h2 style="font-size:19px;margin-bottom:4px;" data-i18n="finance_by_route_heading">By route</h2>
+      <table class="finance-table">
+        <thead><tr><th data-i18n="th_route">Route</th><th data-i18n="th_bookings">Bookings</th><th data-i18n="th_confirmed_value">Confirmed/booked value</th><th data-i18n="th_collected">Collected</th></tr></thead>
+        <tbody id="fin-route-rows"></tbody>
+      </table>
+
+      <h2 style="font-size:19px;margin:22px 0 4px;" data-i18n="finance_outstanding_heading">Outstanding payments</h2>
+      <div class="sub" style="margin-bottom:6px;" data-i18n="finance_outstanding_sub">Confirmed or booked clients who haven't been marked as paid yet</div>
+      <table class="finance-table">
+        <thead><tr><th data-i18n="th_driver">Driver</th><th data-i18n="th_route">Route</th><th data-i18n="th_stage">Stage</th><th data-i18n="th_fare">Fare</th><th></th></tr></thead>
+        <tbody id="fin-outstanding-rows"></tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeDrawer(); closeLegend(); closeNewClient();"></div>
+<aside class="drawer" id="drawer">
+  <button class="drawer-close" onclick="closeDrawer()">&#10005;</button>
+  <div id="drawer-body"></div>
+</aside>
+
+<aside class="drawer" id="legend">
+  <button class="drawer-close" onclick="closeLegend()">&#10005;</button>
+  <div id="legend-body"></div>
+</aside>
+
+<aside class="drawer" id="newClientDrawer">
+  <button class="drawer-close" onclick="closeNewClient()">&#10005;</button>
+  <h2 data-i18n="nc_title">New client</h2>
+  <div class="route-sub" data-i18n="nc_sub">Only the name is required — add the rest later from the driver's own record</div>
+  <div class="divider"></div>
+  <div class="form-row">
+    <label data-i18n="nc_first">First name</label>
+    <input id="nc-first" type="text">
+  </div>
+  <div class="form-row">
+    <label data-i18n="nc_last">Last name</label>
+    <input id="nc-last" type="text">
+  </div>
+  <div class="form-row">
+    <label data-i18n="nc_phone">Phone</label>
+    <input id="nc-phone" type="text">
+  </div>
+  <div class="form-row">
+    <label data-i18n="nc_nat">Nationality</label>
+    <input id="nc-nat" type="text">
+  </div>
+  <div class="form-row">
+    <label data-i18n="nc_vehicle">Vehicle</label>
+    <input id="nc-vehicle" type="text">
+  </div>
+  <div class="form-row">
+    <label data-i18n="nc_plate">Plate</label>
+    <input id="nc-plate" type="text">
+  </div>
+  <div class="form-row">
+    <label data-i18n="th_email">Email</label>
+    <input id="nc-email" type="text">
+  </div>
+  <button class="submit-btn" type="button" onclick="addClient()" style="margin-top:10px;"><span data-i18n="btn_add_client">Add client</span></button>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STAGES = ["Requested","Quoted","Confirmed","Booked"];
+  const STAGE_DOT = { Requested:"var(--st-requested)", Quoted:"var(--st-quoted)", Confirmed:"var(--st-confirmed)", Booked:"var(--st-booked)" };
+
+  // ---- i18n ----
+  // NOTE on scope: brand/product names (Morchid Travel, GNV, MyGNV, Méridionale), the exact GNV
+  // accommodation codes + their French/English text (verified from the real agent portal), the
+  // GNV vehicle-category legend (an official external table), the per-vehicle auto-match notes,
+  // and the 5 "sensitive data" column names are kept IDENTICAL in every language on purpose —
+  // they're literal external identifiers, not CRM chrome, and mistranslating them risks a real
+  // booking mix-up. Everything else — nav, labels, hints, toasts, the quote message — is translated.
+  const I18N = {
+    en: {
+      nav_dashboard:"Dashboard", nav_clients:"Clients", nav_pipeline:"Pipeline", nav_quote:"New Quotation", nav_finance:"Finance",
+      btn_new_quotation:"+ Quotation",
+      dash_title:"Dashboard", dash_sub_rest:" · real records from your CLIENTI sheet (first 150 rows) — pipeline starts empty, your sheet doesn't track bookings yet",
+      stat_requested_label:"New requests waiting on a quote", stat_quoted_label:"Quotes sent, awaiting client reply",
+      stat_confirmed_label:"Confirmed — ready to book on GNV/Meridionale", stat_urgent_label:"Passports expiring within 60 days",
+      dash_pipeline_heading:"Pipeline at a glance",
+      clients_title:"Clients", clients_sub:"{{count}} real clients from your file (first 150 rows) · every column from your sheet is loaded now, including passwords — open a driver and enter the PIN to view those; ⚠ on category means auto-detection wasn't confident, click the row to see why",
+      search_placeholder:"Search name, plate, phone, passport…",
+      btn_new_client:"New client",
+      nc_title:"New client", nc_sub:"Only the name is required — add the rest later from the driver's own record",
+      nc_first:"First name", nc_last:"Last name", nc_phone:"Phone", nc_nat:"Nationality", nc_vehicle:"Vehicle", nc_plate:"Plate",
+      btn_add_client:"Add client", toast_name_required:"Enter at least a first or last name", toast_client_added:"{{name}} added to Clients",
+      th_fullname:"First / Last name", th_nation:"Nationality", th_dob:"Date of birth", th_passport:"Passport", th_passport_exp:"Passport expiry",
+      th_vehicle:"Vehicle", th_category:"Category", th_plate:"Plate", th_phone:"Phone", th_meridionale_no:"Méridionale No.",
+      th_mygnv:"MyGNV", th_email:"Email", th_route:"Route", th_stage:"Stage", th_fare:"Fare", legend_btn_title:"What do these codes mean?",
+      pipeline_title:"Pipeline", pipeline_sub:"Empty until you log a quote — go to Clients, open a driver and raise a quotation to add them here",
+      quote_title:"New Quotation", quote_sub:"Check the live fare on MyGNV / Meridionale first, then enter it below",
+      field_driver:"Driver", field_vehicle_category:"Vehicle category", field_route:"Route", field_travel_date:"Travel date",
+      field_seat_accom:"Seat / accommodation",
+      btn_check_live_fare:"Check live fare on GNV",
+      hint_check_live_fare:"Shows the real per-category passenger fare for this exact route and date, pulled live from GNV — not a guess. Vehicle prices still need GNV's own page, since that needs an exact make/model/year this tool can't fill in for you.",
+      toast_live_fare_missing:"Pick a route and date first",
+      live_fare_loading:"Checking live fares on GNV…",
+      live_fare_from:"from",
+      live_fare_none:"No sailing found for this route and date",
+      live_fare_continue:"Continue booking on GNV",
+      live_fare_error:"Couldn't load live prices right now",
+      hint_accom:"Exact codes read off your GNV agent portal (Tanger–Genova search) — not the public gnv.it site. Fares shown there were for that one sailing/date, so no price is pre-filled here; check the live fare each time. Méridionale's own codes weren't checked, so verify separately for the TNG–BCN route.",
+      field_fare_quoted:"Fare quoted (EUR)", hint_fare_quoted:"Vehicle + driver, one way, as shown on the carrier's booking site",
+      btn_generate_quotation:"Generate quotation", whatsapp_eyebrow:"WhatsApp-ready message",
+      quote_stub_placeholder:'Select a driver, route and fare, then press "Generate quotation" to see the message here.',
+      btn_copy_whatsapp:"📋 Copy for WhatsApp", accom_not_selected:"— not selected —",
+      finance_title:"Finance", finance_sub:'Computed live from quotations raised in this tool · payment status is tracked here, not in your Excel sheet, since your sheet has no "paid" column',
+      fin_quoted_label:"Quoted, awaiting client reply", fin_confirmed_label:"Confirmed / booked total value",
+      fin_outstanding_label:"Confirmed/booked but not yet paid", fin_paid_label:"Collected",
+      finance_by_route_heading:"By route", th_bookings:"Bookings", th_confirmed_value:"Confirmed/booked value", th_collected:"Collected",
+      finance_outstanding_heading:"Outstanding payments", finance_outstanding_sub:"Confirmed or booked clients who haven't been marked as paid yet",
+      th_driver:"Driver", btn_mark_paid:"Mark paid", btn_mark_unpaid:"Mark unpaid",
+      nothing_outstanding:"Nothing outstanding", no_confirmed_bookings:"No confirmed or booked quotations yet",
+      nationality_unknown:"Nationality unknown", driver_file_suffix:"Driver file", no_active_quote:"No active quote",
+      missing:"missing", none_on_file:"none on file", category_not_confirmed_prefix:"⚠ Category not confirmed: ",
+      field_passport_no:"Passport N°", field_meridionale_no_field:"Méridionale N°", field_mygnv_account:"MyGNV account", field_booking_ref:"Booking ref",
+      sensitive_heading:"Sensitive account data", sensitive_pin_note:"🔒 PIN-protected — passwords and secondary accounts from your sheet",
+      btn_unlock:"Unlock", pin_error_incorrect:"Incorrect PIN",
+      sensitive_disclaimer:"⚠ This PIN only hides these fields from someone glancing at the screen — it does not encrypt them. Anyone who opens this page's source or browser dev tools can still read them. Don't share this artifact's link while real credentials are loaded.",
+      sensitive_misalignment_note:'⚠ These 5 columns are inconsistently ordered row-to-row in your source file — a value shown as "GNV 2" or "MAIL (2nd)" may actually be a password, and vice versa (confirmed while importing this data). Verify before relying on any single one.',
+      hide_again_title:"Hide again",
+      current_quotation_heading:"Current quotation", field_fare:"Fare", field_category_on_quote:"Category on quote",
+      category_on_quote_note:"Set when the quote was created", not_quoted_yet:"Not quoted yet", not_set:"Not set",
+      field_payment:"Payment", pill_paid:"Paid", pill_not_paid:"Not paid",
+      btn_update_quotation:"Update quotation", btn_start_quotation:"Start a quotation",
+      legend_title:"Vehicle categories", legend_sub:"GNV's official passenger-vehicle length/height classes",
+      legend_note:'Bands are GNV\'s own passenger-vehicle table (effective 08/10/2026) — commercial/cargo vehicles are priced per linear metre instead, separately from this table. A "⚠" chip means the vehicle text on file wasn\'t specific enough to assign a band with confidence — confirm the exact model/length before booking.',
+      toast_enter_fare:"Enter the fare you found on the carrier's site first", toast_logged_pipeline:'Logged in the pipeline as "{{stage}}"',
+      toast_alert_preview:"🔔 Alert preview — this is where your WhatsApp/Telegram ping would fire",
+      toast_copied:"Copied — paste it into WhatsApp", toast_copy_failed:"Couldn't copy — select the text manually",
+      stage_Requested:"Requested", stage_Quoted:"Quoted", stage_Confirmed:"Confirmed", stage_Booked:"Booked",
+      no_vehicle_on_file:"no vehicle on file", passport_days_suffix:"Passport {{d}}d", no_expiry_on_file:"No expiry on file",
+      alert_sent_text:"🔔 Alert sent — book on GNV/Meridionale", advance_to:"Advance to {{stage}}", nothing_yet:"Nothing yet", not_started:"Not started",
+      msg_title:"MORCHID TRAVEL — Quotation", msg_driver_label:"Driver: ", msg_vehicle_label:"Vehicle: ",
+      msg_passenger_no_vehicle:"passenger, no vehicle", msg_category_label:"Vehicle category: ",
+      msg_category_confirm_note:" — confirm at check-in if dimensions are borderline", msg_category_not_set:"Vehicle category: not set — confirm with carrier",
+      msg_accom_label:"Seat/accommodation: ", msg_accom_not_set:"Seat/accommodation: not set — confirm with carrier",
+      msg_route_label:"Route: ", msg_date_label:"Date: ", msg_fare_label:"Fare: ", msg_fare_suffix:" one way, vehicle + driver",
+      msg_reply_confirm:'Reply "CONFIRM" to lock this in and we\'ll complete the booking.',
+      hint_previously_set:"Previously set for this client.", hint_auto_detected:'Auto-detected from "{{vehicle}}".',
+      hint_best_guess:'⚠ Best guess from "{{vehicle}}" — {{note}}', hint_generic_warn:"⚠ {{note}}",
+      category_none_option:"— no category —",
+    },
+    it: {
+      nav_dashboard:"Dashboard", nav_clients:"Clienti", nav_pipeline:"Pipeline", nav_quote:"Nuovo preventivo", nav_finance:"Finanza",
+      btn_new_quotation:"+ Preventivo",
+      dash_title:"Dashboard", dash_sub_rest:" · dati reali dal tuo foglio CLIENTI (prime 150 righe) — la pipeline parte vuota, il tuo foglio non traccia le prenotazioni",
+      stat_requested_label:"Nuove richieste in attesa di preventivo", stat_quoted_label:"Preventivi inviati, in attesa di risposta del cliente",
+      stat_confirmed_label:"Confermato — pronto per la prenotazione su GNV/Meridionale", stat_urgent_label:"Passaporti in scadenza entro 60 giorni",
+      dash_pipeline_heading:"Pipeline in sintesi",
+      clients_title:"Clienti", clients_sub:"{{count}} clienti reali dal tuo file (prime 150 righe) · ora sono caricate tutte le colonne del tuo foglio, incluse le password — apri un autista e inserisci il PIN per vederle; ⚠ sulla categoria significa che il rilevamento automatico non era sicuro, clicca sulla riga per saperne di più",
+      search_placeholder:"Cerca nome, targa, telefono, passaporto…",
+      btn_new_client:"Nuovo cliente",
+      nc_title:"Nuovo cliente", nc_sub:"Solo il nome è obbligatorio — aggiungi il resto più tardi dalla scheda dell'autista",
+      nc_first:"Nome", nc_last:"Cognome", nc_phone:"Telefono", nc_nat:"Nazionalità", nc_vehicle:"Veicolo", nc_plate:"Targa",
+      btn_add_client:"Aggiungi cliente", toast_name_required:"Inserisci almeno un nome o un cognome", toast_client_added:"{{name}} aggiunto ai Clienti",
+      th_fullname:"Nome / Cognome", th_nation:"Nazionalità", th_dob:"Data di nascita", th_passport:"Passaporto", th_passport_exp:"Scadenza passaporto",
+      th_vehicle:"Veicolo", th_category:"Categoria", th_plate:"Targa", th_phone:"Telefono", th_meridionale_no:"N. Méridionale",
+      th_mygnv:"MyGNV", th_email:"Email", th_route:"Rotta", th_stage:"Fase", th_fare:"Tariffa", legend_btn_title:"Cosa significano questi codici?",
+      pipeline_title:"Pipeline", pipeline_sub:"Vuota finché non registri un preventivo — vai su Clienti, apri un autista e crea un preventivo per aggiungerlo qui",
+      quote_title:"Nuovo preventivo", quote_sub:"Controlla prima la tariffa in tempo reale su MyGNV / Meridionale, poi inseriscila qui sotto",
+      field_driver:"Autista", field_vehicle_category:"Categoria veicolo", field_route:"Rotta", field_travel_date:"Data di viaggio",
+      field_seat_accom:"Posto / sistemazione",
+      btn_check_live_fare:"Controlla la tariffa in tempo reale su GNV",
+      hint_check_live_fare:"Mostra la tariffa passeggero reale per categoria, per questa esatta rotta e data, presa in diretta da GNV — non una stima. Le tariffe veicolo richiedono ancora la pagina di GNV, perché serve marca/modello/anno esatti che questo strumento non può compilare per te.",
+      toast_live_fare_missing:"Seleziona prima una rotta e una data",
+      live_fare_loading:"Verifica tariffe in tempo reale su GNV…",
+      live_fare_from:"da",
+      live_fare_none:"Nessuna partenza trovata per questa rotta e data",
+      live_fare_continue:"Continua la prenotazione su GNV",
+      live_fare_error:"Impossibile caricare i prezzi in tempo reale ora",
+      hint_accom:"Codici esatti letti dal tuo portale agenti GNV (ricerca Tangeri–Genova) — non dal sito pubblico gnv.it. Le tariffe mostrate lì erano per quella specifica partenza/data, quindi qui non viene precompilato alcun prezzo; controlla sempre la tariffa in tempo reale. I codici di Méridionale non sono stati verificati, quindi controllali separatamente per la rotta TNG–BCN.",
+      field_fare_quoted:"Tariffa indicata (EUR)", hint_fare_quoted:"Veicolo + autista, sola andata, come indicato sul sito di prenotazione del vettore",
+      btn_generate_quotation:"Genera preventivo", whatsapp_eyebrow:"Messaggio pronto per WhatsApp",
+      quote_stub_placeholder:'Seleziona un autista, una rotta e una tariffa, poi premi "Genera preventivo" per vedere qui il messaggio.',
+      btn_copy_whatsapp:"📋 Copia per WhatsApp", accom_not_selected:"— non selezionato —",
+      finance_title:"Finanza", finance_sub:'Calcolato in tempo reale dai preventivi creati in questo strumento · lo stato dei pagamenti è tracciato qui, non nel tuo foglio Excel, poiché il tuo foglio non ha una colonna "pagato"',
+      fin_quoted_label:"Preventivato, in attesa di risposta del cliente", fin_confirmed_label:"Valore totale confermato / prenotato",
+      fin_outstanding_label:"Confermato/prenotato ma non ancora pagato", fin_paid_label:"Incassato",
+      finance_by_route_heading:"Per rotta", th_bookings:"Prenotazioni", th_confirmed_value:"Valore confermato/prenotato", th_collected:"Incassato",
+      finance_outstanding_heading:"Pagamenti in sospeso", finance_outstanding_sub:"Clienti confermati o prenotati che non sono ancora stati segnati come pagati",
+      th_driver:"Autista", btn_mark_paid:"Segna come pagato", btn_mark_unpaid:"Segna come non pagato",
+      nothing_outstanding:"Nessun pagamento in sospeso", no_confirmed_bookings:"Nessun preventivo confermato o prenotato ancora",
+      nationality_unknown:"Nazionalità sconosciuta", driver_file_suffix:"Scheda autista", no_active_quote:"Nessun preventivo attivo",
+      missing:"mancante", none_on_file:"non presente", category_not_confirmed_prefix:"⚠ Categoria non confermata: ",
+      field_passport_no:"N. passaporto", field_meridionale_no_field:"N. Méridionale", field_mygnv_account:"Account MyGNV", field_booking_ref:"Rif. prenotazione",
+      sensitive_heading:"Dati sensibili dell'account", sensitive_pin_note:"🔒 Protetto da PIN — password e account secondari dal tuo foglio",
+      btn_unlock:"Sblocca", pin_error_incorrect:"PIN errato",
+      sensitive_disclaimer:"⚠ Questo PIN nasconde questi campi solo a chi guarda lo schermo di sfuggita — non li cripta. Chiunque apra il codice sorgente della pagina o gli strumenti per sviluppatori del browser può comunque leggerli. Non condividere il link di questo artefatto finché sono caricate credenziali reali.",
+      sensitive_misalignment_note:'⚠ Queste 5 colonne non sono ordinate in modo coerente riga per riga nel tuo file sorgente — un valore mostrato come "GNV 2" o "MAIL (2nd)" potrebbe in realtà essere una password, e viceversa (confermato durante l\'importazione di questi dati). Verifica prima di fare affidamento su uno qualsiasi di essi.',
+      hide_again_title:"Nascondi di nuovo",
+      current_quotation_heading:"Preventivo attuale", field_fare:"Tariffa", field_category_on_quote:"Categoria nel preventivo",
+      category_on_quote_note:"Impostata alla creazione del preventivo", not_quoted_yet:"Non ancora preventivato", not_set:"Non impostato",
+      field_payment:"Pagamento", pill_paid:"Pagato", pill_not_paid:"Non pagato",
+      btn_update_quotation:"Aggiorna preventivo", btn_start_quotation:"Crea un preventivo",
+      legend_title:"Categorie veicoli", legend_sub:"Classi ufficiali GNV per lunghezza/altezza dei veicoli passeggeri",
+      legend_note:'Le fasce provengono dalla tabella ufficiale GNV per veicoli passeggeri (in vigore dal 08/10/2026) — i veicoli commerciali/merci sono invece tariffati al metro lineare, separatamente da questa tabella. Un\'etichetta "⚠" significa che il testo del veicolo in archivio non era abbastanza specifico per assegnare una fascia con certezza — conferma il modello/la lunghezza esatti prima della prenotazione.',
+      toast_enter_fare:"Inserisci prima la tariffa trovata sul sito del vettore", toast_logged_pipeline:'Registrato nella pipeline come "{{stage}}"',
+      toast_alert_preview:"🔔 Anteprima avviso — qui scatterebbe il tuo messaggio WhatsApp/Telegram",
+      toast_copied:"Copiato — incollalo su WhatsApp", toast_copy_failed:"Impossibile copiare — seleziona il testo manualmente",
+      stage_Requested:"Richiesto", stage_Quoted:"Preventivato", stage_Confirmed:"Confermato", stage_Booked:"Prenotato",
+      no_vehicle_on_file:"nessun veicolo in archivio", passport_days_suffix:"Passaporto {{d}}g", no_expiry_on_file:"Nessuna scadenza in archivio",
+      alert_sent_text:"🔔 Avviso inviato — prenota su GNV/Meridionale", advance_to:"Avanza a {{stage}}", nothing_yet:"Ancora nulla", not_started:"Non iniziato",
+      msg_title:"MORCHID TRAVEL — Preventivo", msg_driver_label:"Autista: ", msg_vehicle_label:"Veicolo: ",
+      msg_passenger_no_vehicle:"passeggero, senza veicolo", msg_category_label:"Categoria veicolo: ",
+      msg_category_confirm_note:" — confermare al check-in se le dimensioni sono al limite", msg_category_not_set:"Categoria veicolo: non impostata — confermare con il vettore",
+      msg_accom_label:"Posto/sistemazione: ", msg_accom_not_set:"Posto/sistemazione: non impostato — confermare con il vettore",
+      msg_route_label:"Rotta: ", msg_date_label:"Data: ", msg_fare_label:"Tariffa: ", msg_fare_suffix:" sola andata, veicolo + autista",
+      msg_reply_confirm:'Rispondi "CONFERMA" per bloccare questa offerta e completeremo la prenotazione.',
+      hint_previously_set:"Già impostato per questo cliente.", hint_auto_detected:'Rilevato automaticamente da "{{vehicle}}".',
+      hint_best_guess:'⚠ Ipotesi migliore da "{{vehicle}}" — {{note}}', hint_generic_warn:"⚠ {{note}}",
+      category_none_option:"— nessuna categoria —",
+    },
+    ar: {
+      nav_dashboard:"لوحة التحكم", nav_clients:"العملاء", nav_pipeline:"مسار الحجوزات", nav_quote:"عرض سعر جديد", nav_finance:"المالية",
+      btn_new_quotation:"+ عرض سعر",
+      dash_title:"لوحة التحكم", dash_sub_rest:" · بيانات حقيقية من ورقة CLIENTI الخاصة بك (أول 150 صفًا) — يبدأ المسار فارغًا، فورقتك لا تتتبع الحجوزات",
+      stat_requested_label:"طلبات جديدة بانتظار عرض السعر", stat_quoted_label:"عروض أسعار مرسلة، بانتظار رد العميل",
+      stat_confirmed_label:"مؤكد — جاهز للحجز على GNV/Meridionale", stat_urgent_label:"جوازات سفر تنتهي صلاحيتها خلال 60 يومًا",
+      dash_pipeline_heading:"نظرة عامة على المسار",
+      clients_title:"العملاء", clients_sub:"{{count}} عميلًا حقيقيًا من ملفك (أول 150 صفًا) · تم الآن تحميل كل أعمدة ورقتك، بما فيها كلمات المرور — افتح ملف سائق وأدخل الرمز السري لرؤيتها؛ ⚠ على الفئة يعني أن الكشف التلقائي لم يكن واثقًا، اضغط على الصف لمعرفة السبب",
+      search_placeholder:"ابحث بالاسم، رقم اللوحة، الهاتف، جواز السفر…",
+      btn_new_client:"عميل جديد",
+      nc_title:"عميل جديد", nc_sub:"الاسم فقط مطلوب — أضف الباقي لاحقًا من ملف السائق نفسه",
+      nc_first:"الاسم الأول", nc_last:"اسم العائلة", nc_phone:"الهاتف", nc_nat:"الجنسية", nc_vehicle:"المركبة", nc_plate:"رقم اللوحة",
+      btn_add_client:"إضافة عميل", toast_name_required:"أدخل الاسم الأول أو اسم العائلة على الأقل", toast_client_added:"تمت إضافة {{name}} إلى العملاء",
+      th_fullname:"الاسم / اللقب", th_nation:"الجنسية", th_dob:"تاريخ الميلاد", th_passport:"جواز السفر", th_passport_exp:"تاريخ انتهاء الجواز",
+      th_vehicle:"المركبة", th_category:"الفئة", th_plate:"رقم اللوحة", th_phone:"الهاتف", th_meridionale_no:"رقم Méridionale",
+      th_mygnv:"MyGNV", th_email:"البريد الإلكتروني", th_route:"المسار", th_stage:"المرحلة", th_fare:"السعر", legend_btn_title:"ماذا تعني هذه الرموز؟",
+      pipeline_title:"مسار الحجوزات", pipeline_sub:"فارغ إلى أن تسجل عرض سعر — اذهب إلى العملاء، افتح ملف سائق وأنشئ عرض سعر لإضافته هنا",
+      quote_title:"عرض سعر جديد", quote_sub:"تحقق أولاً من السعر المباشر على MyGNV / Meridionale، ثم أدخله أدناه",
+      field_driver:"السائق", field_vehicle_category:"فئة المركبة", field_route:"المسار", field_travel_date:"تاريخ السفر",
+      field_seat_accom:"المقعد / مكان الإقامة",
+      btn_check_live_fare:"تحقق من السعر المباشر على GNV",
+      hint_check_live_fare:"يعرض سعر الراكب الحقيقي لكل فئة، لهذا المسار والتاريخ بالضبط، مباشرة من GNV — وليس تخمينًا. أسعار المركبات لا تزال تحتاج صفحة GNV نفسها، لأنها تتطلب ماركة/موديل/سنة بالضبط لا يمكن لهذه الأداة تعبئتها نيابة عنك.",
+      toast_live_fare_missing:"اختر مسارًا وتاريخًا أولاً",
+      live_fare_loading:"جارٍ التحقق من الأسعار المباشرة على GNV…",
+      live_fare_from:"ابتداءً من",
+      live_fare_none:"لم يتم العثور على رحلة لهذا المسار والتاريخ",
+      live_fare_continue:"متابعة الحجز على GNV",
+      live_fare_error:"تعذر تحميل الأسعار المباشرة الآن",
+      hint_accom:"رموز دقيقة مأخوذة من بوابة وكلاء GNV الخاصة بك (بحث طنجة–جنوة) — وليس من موقع gnv.it العام. الأسعار المعروضة هناك كانت لتلك الرحلة/التاريخ المحدد فقط، لذلك لا يتم تعبئة أي سعر هنا مسبقًا؛ تحقق من السعر المباشر في كل مرة. لم يتم التحقق من رموز Méridionale الخاصة بها، لذا تحقق منها بشكل منفصل لمسار TNG–BCN.",
+      field_fare_quoted:"السعر المعروض (يورو)", hint_fare_quoted:"المركبة + السائق، اتجاه واحد، كما هو موضح على موقع حجز الناقل",
+      btn_generate_quotation:"إنشاء عرض السعر", whatsapp_eyebrow:"رسالة جاهزة لواتساب",
+      quote_stub_placeholder:'اختر سائقًا ومسارًا وسعرًا، ثم اضغط على "إنشاء عرض السعر" لرؤية الرسالة هنا.',
+      btn_copy_whatsapp:"📋 نسخ لواتساب", accom_not_selected:"— غير محدد —",
+      finance_title:"المالية", finance_sub:'محسوب مباشرة من عروض الأسعار التي تم إنشاؤها في هذه الأداة · تتم متابعة حالة الدفع هنا، وليس في ملف إكسل الخاص بك، لأن ورقتك لا تحتوي على عمود "مدفوع"',
+      fin_quoted_label:"تم تسعيره، بانتظار رد العميل", fin_confirmed_label:"القيمة الإجمالية المؤكدة / المحجوزة",
+      fin_outstanding_label:"مؤكد/محجوز ولكن لم يُدفع بعد", fin_paid_label:"محصّل",
+      finance_by_route_heading:"حسب المسار", th_bookings:"الحجوزات", th_confirmed_value:"القيمة المؤكدة/المحجوزة", th_collected:"محصّل",
+      finance_outstanding_heading:"المدفوعات المعلقة", finance_outstanding_sub:"العملاء المؤكدون أو المحجوزون الذين لم يُحددوا بعد كمدفوعين",
+      th_driver:"السائق", btn_mark_paid:"تحديد كمدفوع", btn_mark_unpaid:"تحديد كغير مدفوع",
+      nothing_outstanding:"لا توجد مدفوعات معلقة", no_confirmed_bookings:"لا توجد عروض أسعار مؤكدة أو محجوزة بعد",
+      nationality_unknown:"الجنسية غير معروفة", driver_file_suffix:"ملف السائق", no_active_quote:"لا يوجد عرض سعر نشط",
+      missing:"غير متوفر", none_on_file:"غير مسجل", category_not_confirmed_prefix:"⚠ الفئة غير مؤكدة: ",
+      field_passport_no:"رقم الجواز", field_meridionale_no_field:"رقم Méridionale", field_mygnv_account:"حساب MyGNV", field_booking_ref:"رقم مرجع الحجز",
+      sensitive_heading:"بيانات الحساب الحساسة", sensitive_pin_note:"🔒 محمي برمز سري — كلمات المرور والحسابات الثانوية من ورقتك",
+      btn_unlock:"فتح", pin_error_incorrect:"رمز سري غير صحيح",
+      sensitive_disclaimer:"⚠ هذا الرمز السري يخفي هذه الحقول فقط عن شخص يلقي نظرة عابرة على الشاشة — إنه لا يشفّرها. أي شخص يفتح مصدر هذه الصفحة أو أدوات المطورين في المتصفح لا يزال بإمكانه قراءتها. لا تشارك رابط هذا الملف طالما بيانات الاعتماد الحقيقية محمّلة فيه.",
+      sensitive_misalignment_note:'⚠ هذه الأعمدة الخمسة غير مرتبة بشكل متسق من صف لآخر في ملفك المصدر — القيمة الظاهرة كـ"GNV 2" أو "MAIL (2nd)" قد تكون في الواقع كلمة مرور، والعكس صحيح (تم التأكد من ذلك أثناء استيراد هذه البيانات). تحقق قبل الاعتماد على أي منها.',
+      hide_again_title:"إخفاء مرة أخرى",
+      current_quotation_heading:"عرض السعر الحالي", field_fare:"السعر", field_category_on_quote:"الفئة في عرض السعر",
+      category_on_quote_note:"تم تحديدها عند إنشاء عرض السعر", not_quoted_yet:"لم يُسعَّر بعد", not_set:"غير محدد",
+      field_payment:"الدفع", pill_paid:"مدفوع", pill_not_paid:"غير مدفوع",
+      btn_update_quotation:"تحديث عرض السعر", btn_start_quotation:"إنشاء عرض سعر",
+      legend_title:"فئات المركبات", legend_sub:"فئات GNV الرسمية لطول/ارتفاع مركبات الركاب",
+      legend_note:'الفئات مأخوذة من جدول GNV الرسمي لمركبات الركاب (ساري المفعول اعتبارًا من 08/10/2026) — أما المركبات التجارية/الشحن فتُسعَّر بالمتر الطولي، بشكل منفصل عن هذا الجدول. شارة "⚠" تعني أن نص المركبة المسجل لم يكن دقيقًا بما يكفي لتحديد الفئة بثقة — تأكد من الطراز/الطول الدقيق قبل الحجز.',
+      toast_enter_fare:"أدخل أولاً السعر الذي وجدته على موقع الناقل", toast_logged_pipeline:'تم تسجيله في المسار كـ"{{stage}}"',
+      toast_alert_preview:"🔔 معاينة التنبيه — هنا سيتم إرسال إشعار واتساب/تيليغرام الخاص بك",
+      toast_copied:"تم النسخ — الصقه في واتساب", toast_copy_failed:"تعذر النسخ — حدد النص يدويًا",
+      stage_Requested:"مطلوب", stage_Quoted:"مُسعَّر", stage_Confirmed:"مؤكد", stage_Booked:"محجوز",
+      no_vehicle_on_file:"لا توجد مركبة مسجلة", passport_days_suffix:"الجواز {{d}} يوم", no_expiry_on_file:"لا يوجد تاريخ انتهاء مسجل",
+      alert_sent_text:"🔔 تم إرسال التنبيه — احجز على GNV/Meridionale", advance_to:"انتقال إلى {{stage}}", nothing_yet:"لا شيء بعد", not_started:"لم يبدأ",
+      msg_title:"MORCHID TRAVEL — عرض سعر", msg_driver_label:"السائق: ", msg_vehicle_label:"المركبة: ",
+      msg_passenger_no_vehicle:"راكب، بدون مركبة", msg_category_label:"فئة المركبة: ",
+      msg_category_confirm_note:" — تأكد عند تسجيل الوصول إذا كانت الأبعاد قريبة من الحد", msg_category_not_set:"فئة المركبة: غير محددة — تأكد مع الناقل",
+      msg_accom_label:"المقعد/مكان الإقامة: ", msg_accom_not_set:"المقعد/مكان الإقامة: غير محدد — تأكد مع الناقل",
+      msg_route_label:"المسار: ", msg_date_label:"التاريخ: ", msg_fare_label:"السعر: ", msg_fare_suffix:" اتجاه واحد، المركبة + السائق",
+      msg_reply_confirm:'أجب بـ"تأكيد" لتثبيت هذا العرض وسنكمل عملية الحجز.',
+      hint_previously_set:"تم تحديده مسبقًا لهذا العميل.", hint_auto_detected:'تم اكتشافه تلقائيًا من "{{vehicle}}".',
+      hint_best_guess:'⚠ أفضل تخمين من "{{vehicle}}" — {{note}}', hint_generic_warn:"⚠ {{note}}",
+      category_none_option:"— بدون فئة —",
+    },
+  };
+
+  const ROUTE_LABEL_BY_LANG = {
+    en: { "TNG–GOA":"Tanger Med → Genova", "TNG–SET":"Tanger Med → Sète", "NDR–GOA":"Nador → Genova", "TNG–BCN":"Tanger Med → Barcelona" },
+    it: { "TNG–GOA":"Tangeri Med → Genova", "TNG–SET":"Tangeri Med → Sète", "NDR–GOA":"Nador → Genova", "TNG–BCN":"Tangeri Med → Barcellona" },
+    ar: { "TNG–GOA":"طنجة المتوسط ← جنوة", "TNG–SET":"طنجة المتوسط ← سيت", "NDR–GOA":"الناظور ← جنوة", "TNG–BCN":"طنجة المتوسط ← برشلونة" },
+  };
+  const ROUTE_OPTION_LABEL_BY_LANG = {
+    en: { "TNG–GOA":"Tanger Med → Genova (GNV)", "TNG–SET":"Tanger Med → Sète (GNV)", "NDR–GOA":"Nador → Genova (GNV)", "TNG–BCN":"Tanger Med → Barcelona (Meridionale)" },
+    it: { "TNG–GOA":"Tangeri Med → Genova (GNV)", "TNG–SET":"Tangeri Med → Sète (GNV)", "NDR–GOA":"Nador → Genova (GNV)", "TNG–BCN":"Tangeri Med → Barcellona (Meridionale)" },
+    ar: { "TNG–GOA":"طنجة المتوسط ← جنوة (GNV)", "TNG–SET":"طنجة المتوسط ← سيت (GNV)", "NDR–GOA":"الناظور ← جنوة (GNV)", "TNG–BCN":"طنجة المتوسط ← برشلونة (Meridionale)" },
+  };
+
+  let LANG = "en";
+  try { LANG = localStorage.getItem("morchid_lang") || "en"; } catch(e){}
+
+  function t(key, vars){
+    let s = (I18N[LANG] && I18N[LANG][key]) != null ? I18N[LANG][key] : (I18N.en[key] != null ? I18N.en[key] : key);
+    if (vars) for (const k in vars) s = s.split("{{"+k+"}}").join(vars[k]);
+    return s;
+  }
+
+  function applyI18n(){
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => { el.setAttribute("title", t(el.getAttribute("data-i18n-title"))); });
+    const langSelect = document.getElementById("langSelect");
+    if (langSelect) langSelect.value = LANG;
+    const dateEl = document.getElementById("dash-date");
+    if (dateEl){
+      const locale = LANG === "ar" ? "ar" : LANG === "it" ? "it-IT" : "en-GB";
+      try { dateEl.textContent = new Date().toLocaleDateString(locale, { weekday:"long", year:"numeric", month:"long", day:"numeric" }); }
+      catch(e){ dateEl.textContent = new Date().toDateString(); }
+    }
+    const arrowEl = document.getElementById("genQuoteArrow");
+    if (arrowEl) arrowEl.textContent = ARROW();
+    const routeSelect = document.getElementById("q-route");
+    if (routeSelect){
+      const prevRoute = routeSelect.value;
+      routeSelect.innerHTML = Object.keys(ROUTE_OPTION_LABEL_BY_LANG[LANG]).map(code =>
+        `<option value="${code}">${ROUTE_OPTION_LABEL_BY_LANG[LANG][code]}</option>`).join("");
+      if (prevRoute) routeSelect.value = prevRoute;
+    }
+  }
+
+  function setLang(lang){
+    LANG = lang;
+    try { localStorage.setItem("morchid_lang", lang); } catch(e){}
+    applyI18n();
+    renderBoard("dash-board");
+    renderBoard("pipeline-board");
+    renderClients(document.getElementById("clientSearch") ? document.getElementById("clientSearch").value : "");
+    updateStats();
+    renderFinance();
+    populateQuoteClientPicker();
+    if (document.getElementById("drawer").classList.contains("open") && currentDrawerClientId != null) openClient(currentDrawerClientId);
+    if (document.getElementById("legend").classList.contains("open")) openLegend();
+  }
+
+  const clients = []; // sanitized: no real client data in this publicly-hosted copy
+
+// Clients added by hand (not from the CLIENTI sheet) live only in this browser's localStorage —
+// they carry id >= 1000000 so they never collide with a real row number from the sheet.
+try {
+  const savedAdded = JSON.parse(localStorage.getItem("morchid_added_clients") || "[]");
+  clients.push(...savedAdded);
+} catch(e) {}
+
+function persistAddedClients(){
+  try { localStorage.setItem("morchid_added_clients", JSON.stringify(clients.filter(c => c.id >= 1000000))); }
+  catch(e) {}
+}
+
+function addClient(){
+  const first = document.getElementById("nc-first").value.trim().toUpperCase();
+  const last = document.getElementById("nc-last").value.trim().toUpperCase();
+  if (!first && !last){ showToast(t("toast_name_required")); return; }
+  const id = Math.max(999999, ...clients.map(c => c.id)) + 1;
+  const c = {
+    id, first, last,
+    nat: document.getElementById("nc-nat").value.trim().toUpperCase() || null,
+    dob: null, passport: null, passportExp: null,
+    vehicle: document.getElementById("nc-vehicle").value.trim() || null,
+    plate: document.getElementById("nc-plate").value.trim().toUpperCase() || null,
+    phone: document.getElementById("nc-phone").value.trim() || null,
+    mer: null, gnv: null,
+    email: document.getElementById("nc-email").value.trim() || null,
+    route: null, stage: null, price: null, ref: null,
+    pasw_mygnv: null, paswa_mail: null, gnv2: null, email2: null, paswa2: null,
+    paid: false, accom: null, category: null,
+  };
+  clients.push(c);
+  persistAddedClients();
+  closeNewClient();
+  showView("clients");
+  renderClients();
+  updateStats();
+  renderBoard("dash-board");
+  populateQuoteClientPicker();
+  showToast(t("toast_client_added", {name: `${first} ${last}`.trim()}));
+}
+
+function openNewClient(){
+  document.getElementById("nc-first").value = "";
+  document.getElementById("nc-last").value = "";
+  document.getElementById("nc-phone").value = "";
+  document.getElementById("nc-nat").value = "";
+  document.getElementById("nc-vehicle").value = "";
+  document.getElementById("nc-plate").value = "";
+  document.getElementById("nc-email").value = "";
+  document.getElementById("newClientDrawer").classList.add("open");
+  document.getElementById("overlay").classList.add("open");
+}
+
+function closeNewClient(){
+  document.getElementById("newClientDrawer").classList.remove("open");
+  document.getElementById("overlay").classList.remove("open");
+}
+
+  const ACCOM_LABEL = {
+    POL:  "Fauteuil pullman (Pullman reclining seat)",
+    "4IU": "Lit homme, quadruple intérieure (Interior quad cabin, men's berth)",
+    "4ID": "Lit femme, quadruple intérieure (Interior quad cabin, women's berth)",
+    "3I":  "Triple intérieure (Interior triple cabin)",
+    "4I":  "Quadruple intérieure (Interior quad cabin)",
+    "4IP": "Intérieure premium 4 lits, late check-out (Interior premium quad cabin, late check-out)",
+    "4AI": "4 lits intérieure animaux, late check-out (Interior quad cabin, pets allowed, late check-out)",
+    "4EO": "Extérieure 4 lits, vue partielle (Exterior quad cabin, partial sea view)",
+    "3E":  "Triple avec vue sur la mer (Exterior triple cabin, sea view)",
+    "3EP": "Premium vue mer 3 lits, late check-out (Premium exterior triple cabin, sea view, late check-out)",
+    "3ES": "Deluxe vue mer 3 lits, late check-out (Deluxe exterior triple cabin, sea view, late check-out)",
+    "3AE": "3 lits vue mer animaux, late check-out (Exterior triple cabin, sea view, pets allowed, late check-out)",
+    "4E":  "Quadruple avec vue sur la mer (Exterior quad cabin, sea view)",
+    SMP:  "Suite premium x2, late check-out (Premium suite for 2, late check-out)",
+    SFPP: "Suite premium x3, late check-out (Premium suite for 3, late check-out)",
+    SFS:  "Suite deluxe x3, late check-out (Deluxe suite for 3, late check-out)",
+  };
+
+  // Verified against GNV's own public route table (gnv.it/middleware/api/v4/entities/routes), 2026-12-15 —
+  // not guessed: each code is the real routeId GNV's booking engine expects for that direction.
+  const GNV_ROUTE_CODE = {
+    "TNG–GOA": "NG",
+    "TNG–SET": "NS",
+    "NDR–GOA": "DG",
+    "TNG–BCN": "NB",
+  };
+
+  function gnvDeepLink(code, date){
+    const params = new URLSearchParams({
+      outwardRouteCode: code,
+      outwardDepartureDate: date,
+      outwardOfferType: "",
+      outwardNAdults: "1",
+      outwardNChildren: "0",
+      outwardNInfants: "0",
+      outwardNDogs: "0",
+      outwardNSmallPets: "0",
+      hasResidentFare: "false",
+    });
+    return "https://www.gnv.it/en/accommodation?" + params.toString();
+  }
+
+  const GNV_PROXY_BASE = "https://crimson-tooth-145c.nasihyounes6-089.workers.dev/";
+
+  const GNV_CATEGORY_LABEL = {
+    CAB: { en: "Cabin", it: "Cabina", ar: "كابينة" },
+    SUI: { en: "Suite", it: "Suite", ar: "جناح" },
+    POL: { en: "Single seat", it: "Posto singolo", ar: "مقعد فردي" },
+  };
+
+  function checkLiveFare(){
+    const route = document.getElementById("q-route").value;
+    const date = document.getElementById("q-date").value;
+    const code = GNV_ROUTE_CODE[route];
+    const box = document.getElementById("liveFareResults");
+    if (!code || !date){ showToast(t("toast_live_fare_missing")); return; }
+
+    box.innerHTML = `<div class="lf-loading">${t("live_fare_loading")}</div>`;
+    const proxyUrl = GNV_PROXY_BASE + "?route=" + encodeURIComponent(code) + "&date=" + encodeURIComponent(date);
+
+    fetch(proxyUrl)
+      .then(res => { if (!res.ok) throw new Error("bad status"); return res.json(); })
+      .then(data => {
+        if (!data || !data.categories || !data.categories.length){
+          box.innerHTML = `<div class="lf-error">${t("live_fare_none")}</div>`;
+          return;
+        }
+        const rows = data.categories.map(cat => {
+          const label = (GNV_CATEGORY_LABEL[cat.code] && GNV_CATEGORY_LABEL[cat.code][LANG]) || cat.name;
+          return `<div class="lf-row"><span class="lf-cat">${label}</span><span class="lf-price">${t("live_fare_from")} €${Math.round(cat.priceOffer)}</span></div>`;
+        }).join("");
+        box.innerHTML = rows + `<a class="lf-continue" href="${gnvDeepLink(code, date)}" target="_blank" rel="noopener">${t("live_fare_continue")} &#8599;</a>`;
+      })
+      .catch(() => {
+        box.innerHTML = `<div class="lf-error">${t("live_fare_error")}</div>`;
+      });
+  }
+
+  const VEHICLE_CATEGORIES = [
+  {
+    "code": "A0",
+    "label": "Car, compact",
+    "range": "< 4.50 m · < 1.90 m H"
+  },
+  {
+    "code": "A1",
+    "label": "Car, mid-size",
+    "range": "4.50–4.99 m · < 1.90 m H"
+  },
+  {
+    "code": "A2",
+    "label": "Car/SUV, tall",
+    "range": "< 4.99 m · 1.90–2.79 m H"
+  },
+  {
+    "code": "V1",
+    "label": "Van / minibus",
+    "range": "5–7.19 m · < 2.90 m H"
+  },
+  {
+    "code": "V2",
+    "label": "Van, tall roof",
+    "range": "5–7.19 m · 2.90–4.20 m H"
+  },
+  {
+    "code": "V3",
+    "label": "Large van / box truck",
+    "range": "7.20–8.99 m · < 4.20 m H"
+  },
+  {
+    "code": "V4",
+    "label": "Truck",
+    "range": "9–12 m · < 4.20 m H"
+  },
+  {
+    "code": "VR1",
+    "label": "Vehicle + trailer",
+    "range": "≤ 6.99 m · < 4.20 m H"
+  },
+  {
+    "code": "CARGO",
+    "label": "Commercial / cargo",
+    "range": "priced per linear metre, not a length band"
+  }
+];
+
+  const VEHICLE_CATEGORY_MAP = {
+  "IVECO DAILY": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Daily vans run 5.1–7.5 m depending on wheelbase — confirm exact length and whether it travels as private or declared cargo"
+  },
+  "IVECO DAYLI": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely \"Iveco Daily\" (typo) — same as above"
+  },
+  "IVECI DAILY": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely \"Iveco Daily\" (typo) — same as above"
+  },
+  "IVECO DAILU": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely \"Iveco Daily\" (typo) — same as above"
+  },
+  "IVECO DAILYU": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely \"Iveco Daily\" (typo) — same as above"
+  },
+  "IVECO DALILY": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely \"Iveco Daily\" (typo) — same as above"
+  },
+  "IVECO DAILY 35": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Daily 35-series (~3.5t) — confirm wheelbase length"
+  },
+  "IVECO DAILY 35 10": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Daily 35-series (~3.5t) — confirm wheelbase length"
+  },
+  "IVECO DAILY 35 12": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Daily 35-series (~3.5t) — confirm wheelbase length"
+  },
+  "IVECO DAILY 35C13": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Daily 35C13 (~3.5t GVW) — confirm wheelbase length"
+  },
+  "IVECO DALY35C": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely Daily 35C (typo) — confirm wheelbase length"
+  },
+  "IVECO DAILY C65": {
+    "code": "V2",
+    "confidence": "review",
+    "note": "C65 is a heavier Daily chassis (6.5t), often fitted with a box body — may run longer/taller than standard Daily, confirm"
+  },
+  "IVECO": {
+    "code": null,
+    "confidence": "review",
+    "note": "Only \"Iveco\" on file, no model — can't tell Daily (van) from Eurocargo (truck)"
+  },
+  "IVECO FIAT": {
+    "code": null,
+    "confidence": "review",
+    "note": "Unclear entry (\"Iveco Fiat\") — can't determine model or length"
+  },
+  "IVECO 2103/07": {
+    "code": null,
+    "confidence": "review",
+    "note": "Doesn't match a recognisable Iveco model code — confirm with client"
+  },
+  "AUDI": {
+    "code": null,
+    "confidence": "review",
+    "note": "Brand only, no model — could be anything from a compact to a large SUV"
+  },
+  "FIAT": {
+    "code": null,
+    "confidence": "review",
+    "note": "Brand only, no model on file"
+  },
+  "VW": {
+    "code": null,
+    "confidence": "review",
+    "note": "Brand only, no model on file"
+  },
+  "RENAULT": {
+    "code": null,
+    "confidence": "review",
+    "note": "Brand only, no model — could be a car or a Master van"
+  },
+  "MERCEDES": {
+    "code": null,
+    "confidence": "review",
+    "note": "Brand only, no model — could be a car or a van"
+  },
+  "CITEROEN": {
+    "code": null,
+    "confidence": "review",
+    "note": "Brand only (typo of Citroën), no model on file"
+  },
+  "VW PASSAT": {
+    "code": "A1",
+    "confidence": "confirmed",
+    "note": "Passat is a mid-size sedan/wagon, ~4.7–4.9 m, under 1.90 m tall"
+  },
+  "VW SHARAN": {
+    "code": "A1",
+    "confidence": "confirmed",
+    "note": "Sharan is a large MPV, ~4.85–4.90 m, under 1.90 m tall"
+  },
+  "PEUGEOT 308": {
+    "code": "A0",
+    "confidence": "confirmed",
+    "note": "308 is a compact hatchback/wagon, ~4.25–4.48 m, well under 1.90 m"
+  },
+  "FIAT ULYSSE": {
+    "code": "A1",
+    "confidence": "review",
+    "note": "Ulysse is an MPV, ~4.63–4.75 m — usually under 1.90 m but confirm trim"
+  },
+  "FORD GALAXY": {
+    "code": "A1",
+    "confidence": "review",
+    "note": "Galaxy is a large MPV, ~4.82–4.86 m — usually under 1.90 m but confirm trim"
+  },
+  "FIAT DOBLO": {
+    "code": "A0",
+    "confidence": "review",
+    "note": "Doblo is a small van/MPV, ~4.4 m standard or ~4.75 m \"Maxi\" — confirm which variant"
+  },
+  "FIAT TALENTO": {
+    "code": "A2",
+    "confidence": "review",
+    "note": "Talento is a mid-size van, ~4.8–5.3 m and close to 2.0 m tall — sits right on the A2/V1 boundary, confirm exact dimensions"
+  },
+  "FORD TRANSIT": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Transit vans range L1–L4 (~5.5–6.7 m) — confirm exact wheelbase"
+  },
+  "FOTD TRANSIT 350L": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely \"Ford Transit 350L\" (typo), long-wheelbase van ~6.0–6.7 m — confirm exact length/roof height"
+  },
+  "RENAOULT MASTER": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Likely \"Renault Master\" (typo), large van ~5.5–6.85 m — high-roof versions can exceed 2.90 m, confirm"
+  },
+  "MERCEDES SPRINTER": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Sprinter vans range ~5.27–7.36 m depending on wheelbase/roof — confirm exact variant"
+  },
+  "VOLKSWAGEN-CRAFTER": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "Crafter vans range ~5.99–7.39 m, high-roof versions can exceed 2.90 m — confirm exact variant"
+  },
+  "MERCEDES 200": {
+    "code": null,
+    "confidence": "review",
+    "note": "Could be an older Mercedes sedan (E200-class) or a van designation — model unclear, confirm"
+  },
+  "MERCEDES 408": {
+    "code": "V1",
+    "confidence": "review",
+    "note": "408 denotes the classic Mercedes T1 van/minibus series — confirm wheelbase"
+  },
+  "ISUZU": {
+    "code": "CARGO",
+    "confidence": "review",
+    "note": "Isuzu’s agency-relevant range is light/medium trucks — likely commercial cargo class, confirm model"
+  },
+  "NISSAN ATLEON": {
+    "code": "CARGO",
+    "confidence": "confirmed",
+    "note": "Atleon is a medium-duty truck chassis, not sold as a private vehicle"
+  },
+  "RM 3839-03": {
+    "code": null,
+    "confidence": "review",
+    "note": "Doesn't read as a vehicle make/model — possibly a plate or reference number entered in the wrong column"
+  }
+};
+
+  function categorize(vehicleStr){
+    if (!vehicleStr) return { code:null, confidence:"review", note:"No vehicle on file" };
+    const key = vehicleStr.trim().toUpperCase();
+    const hit = VEHICLE_CATEGORY_MAP[key];
+    if (!hit) return { code:null, confidence:"review", note:"Not in the mapping yet — check this vehicle text manually" };
+    return hit;
+  }
+  function catMeta(code){ return VEHICLE_CATEGORIES.find(c => c.code === code); }
+  function catChipHtml(cat){
+    if (!cat.code){
+      return `<span class="chip cat-chip review" title="${cat.note.replace(/"/g,'&quot;')}">⚠ Unclassified</span>`;
+    }
+    const cls = cat.confidence === "confirmed" ? "confirmed" : "review";
+    const mark = cat.confidence === "confirmed" ? "" : "⚠ ";
+    return `<span class="chip cat-chip ${cls}" title="${cat.note.replace(/"/g,'&quot;')}">${mark}${cat.code}</span>`;
+  }
+
+  function daysUntil(dateStr){
+    if (!dateStr) return null;
+    const today = new Date("2026-12-14");
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return null;
+    return Math.round((d - today) / 86400000);
+  }
+  function isUrgent(dateStr){
+    const dd = daysUntil(dateStr);
+    return dd !== null && dd <= 60;
+  }
+
+  function showView(name){
+    document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "view-"+name));
+    document.querySelectorAll("#mainNav button").forEach(b => b.setAttribute("aria-current", b.dataset.view === name ? "true" : "false"));
+    closeDrawer();
+    closeLegend();
+    if (name === "finance") renderFinance();
+  }
+  document.querySelectorAll("#mainNav button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+
+  function ARROW(){ return LANG === "ar" ? "←" : "→"; }
+
+  function ticketHtml(c){
+    const urgent = isUrgent(c.passportExp);
+    return `<div class="ticket" onclick="openClient(${c.id})">
+      <div class="top-row">
+        <div>
+          <div class="name">${c.first} ${c.last}</div>
+          <div class="route mono">${c.route}</div>
+        </div>
+        ${c.price ? `<div class="price mono">€${c.price}</div>` : ``}
+      </div>
+      <div class="meta">
+        <span class="mono">${c.vehicle || t("no_vehicle_on_file")}</span>
+        ${c.plate ? `<span class="mono">${c.plate}</span>` : ``}
+      </div>
+      ${urgent ? `<div class="chip urgent" style="margin-top:8px;">${t("passport_days_suffix",{d:daysUntil(c.passportExp)})}</div>` : ``}
+      ${!c.passportExp ? `<div class="chip" style="margin-top:8px;background:var(--surface-2);color:var(--ink-dim);">${t("no_expiry_on_file")}</div>` : ``}
+      ${c.stage === "Confirmed" ? `<div class="chip alert">${t("alert_sent_text")}</div>` : ``}
+      ${c.stage !== "Booked" ? `<button class="advance" onclick="event.stopPropagation(); advance(${c.id})">${t("advance_to",{stage:t("stage_"+STAGES[STAGES.indexOf(c.stage)+1])})} ${ARROW()}</button>` : ``}
+    </div>`;
+  }
+
+  function renderBoard(targetId){
+    const el = document.getElementById(targetId);
+    el.innerHTML = STAGES.map(stage => {
+      const items = clients.filter(c => c.stage === stage);
+      return `<div class="col">
+        <div class="col-head">
+          <span class="eyebrow"><span class="dot" style="background:${STAGE_DOT[stage]}"></span>${t("stage_"+stage)}</span>
+          <span class="col-count mono">${items.length}</span>
+        </div>
+        <div class="card-stack">${items.map(ticketHtml).join("") || `<div style="font-size:12px;color:var(--ink-dim);padding:10px 4px;">${t("nothing_yet")}</div>`}</div>
+      </div>`;
+    }).join("");
+  }
+
+  function advance(id){
+    const c = clients.find(x => x.id === id);
+    const idx = STAGES.indexOf(c.stage);
+    if (idx < STAGES.length - 1){
+      c.stage = STAGES[idx+1];
+      if (c.stage === "Confirmed"){
+        showToast(t("toast_alert_preview"));
+      }
+      if (c.stage === "Booked" && !c.ref){
+        c.ref = "GNV-" + (88000 + Math.floor(Math.random()*999));
+      }
+    }
+    renderBoard("dash-board");
+    renderBoard("pipeline-board");
+    renderClients(document.getElementById("clientSearch").value);
+    updateStats();
+    renderFinance();
+    persistAddedClients();
+  }
+
+  function togglePaid(id){
+    const c = clients.find(x => x.id === id);
+    c.paid = !c.paid;
+    openClient(id);
+    renderFinance();
+    persistAddedClients();
+  }
+
+  function cell(v){ return v ? `<span class="mono">${v}</span>` : `<span class="missing">${t("missing")}</span>`; }
+
+  function renderClients(filter=""){
+    const f = filter.trim().toLowerCase();
+    const rows = clients.filter(c => !f || `${c.first} ${c.last} ${c.plate} ${c.phone||""} ${c.passport}`.toLowerCase().includes(f));
+    document.getElementById("clients-sub").textContent = t("clients_sub", {count: clients.length});
+    document.getElementById("clientRows").innerHTML = rows.map(c => {
+      const dd = daysUntil(c.passportExp);
+      const warn = isUrgent(c.passportExp);
+      const cat = categorize(c.vehicle);
+      return `<tr onclick="openClient(${c.id})">
+        <td><strong>${c.first} ${c.last}</strong></td>
+        <td>${c.nat || `<span class="missing">${t("missing")}</span>`}</td>
+        <td>${cell(c.dob)}</td>
+        <td>${cell(c.passport)}</td>
+        <td>
+          ${c.passportExp
+            ? `<span class="doc-flag ${warn ? 'warn':''}"><span class="bar"></span>${c.passportExp}${warn ? ` (${dd}d)` : ``}</span>`
+            : `<span class="missing">${t("missing")}</span>`}
+        </td>
+        <td>${cell(c.vehicle)}</td>
+        <td>${catChipHtml(cat)}</td>
+        <td>${cell(c.plate)}</td>
+        <td>${cell(c.phone)}</td>
+        <td>${cell(c.mer)}</td>
+        <td>${cell(c.gnv)}</td>
+        <td>${cell(c.email)}</td>
+        <td class="mono" style="color:var(--accent);">${c.route || "—"}</td>
+        <td>${c.stage
+            ? `<span class="chip" style="background:color-mix(in srgb, ${STAGE_DOT[c.stage]} 18%, transparent); color:${STAGE_DOT[c.stage]};">${t("stage_"+c.stage)}</span>`
+            : `<span class="chip" style="background:var(--surface-2); color:var(--ink-dim);">${t("not_started")}</span>`}</td>
+        <td class="mono">${c.price ? "€"+c.price : "—"}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function updateStats(){
+    document.getElementById("stat-requested").textContent = clients.filter(c => c.stage === "Requested").length;
+    document.getElementById("stat-quoted").textContent = clients.filter(c => c.stage === "Quoted").length;
+    document.getElementById("stat-confirmed").textContent = clients.filter(c => c.stage === "Confirmed").length;
+    document.getElementById("stat-urgent").textContent = clients.filter(c => isUrgent(c.passportExp)).length;
+  }
+
+  function renderFinance(){
+    const quoted = clients.filter(c => c.stage === "Quoted");
+    const committed = clients.filter(c => c.stage === "Confirmed" || c.stage === "Booked");
+    const paidList = committed.filter(c => c.paid);
+    const unpaidList = committed.filter(c => !c.paid);
+    const sum = (arr) => arr.reduce((t, c) => t + (c.price || 0), 0);
+
+    document.getElementById("fin-quoted").textContent = "€" + sum(quoted);
+    document.getElementById("fin-confirmed").textContent = "€" + sum(committed);
+    document.getElementById("fin-outstanding").textContent = "€" + sum(unpaidList);
+    document.getElementById("fin-paid").textContent = "€" + sum(paidList);
+
+    const byRoute = {};
+    committed.forEach(c => {
+      const r = c.route || "—";
+      if (!byRoute[r]) byRoute[r] = { count: 0, value: 0, collected: 0 };
+      byRoute[r].count++;
+      byRoute[r].value += c.price || 0;
+      if (c.paid) byRoute[r].collected += c.price || 0;
+    });
+    const routeRows = Object.keys(byRoute);
+    document.getElementById("fin-route-rows").innerHTML = routeRows.length
+      ? routeRows.map(r => `<tr>
+          <td class="mono" style="color:var(--accent);">${ROUTE_LABEL_BY_LANG[LANG][r] || r}</td>
+          <td>${byRoute[r].count}</td>
+          <td class="mono">€${byRoute[r].value}</td>
+          <td class="mono">€${byRoute[r].collected}</td>
+        </tr>`).join("")
+      : `<tr><td colspan="4" style="color:var(--ink-dim);">${t("no_confirmed_bookings")}</td></tr>`;
+
+    document.getElementById("fin-outstanding-rows").innerHTML = unpaidList.length
+      ? unpaidList.map(c => `<tr>
+          <td><strong>${c.first} ${c.last}</strong></td>
+          <td class="mono" style="color:var(--accent);">${ROUTE_LABEL_BY_LANG[LANG][c.route] || c.route || "—"}</td>
+          <td>${t("stage_"+c.stage)}</td>
+          <td class="mono">€${c.price || 0}</td>
+          <td><button class="pay-btn" onclick="togglePaid(${c.id})">${t("btn_mark_paid")}</button></td>
+        </tr>`).join("")
+      : `<tr><td colspan="5" style="color:var(--ink-dim);">${t("nothing_outstanding")}</td></tr>`;
+  }
+
+  let currentDrawerClientId = null;
+  let credentialsUnlocked = false;
+  try { credentialsUnlocked = sessionStorage.getItem("morchid_unlocked") === "1"; } catch(e){}
+
+  function sensitiveSectionHtml(c){
+    const disclaimer = `<div class="credential-note" style="margin-top:10px;">${t("sensitive_disclaimer")}</div>`;
+    if (!credentialsUnlocked){
+      return `
+        <div class="divider"></div>
+        <span class="eyebrow">${t("sensitive_heading")}</span>
+        <div class="pin-gate" id="pin-gate">
+          <div style="font-size:13px;color:var(--ink-dim);margin-bottom:10px;">${t("sensitive_pin_note")}</div>
+          <div style="display:flex;gap:8px;">
+            <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="····" style="all:unset;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-family:'IBM Plex Mono';letter-spacing:.3em;width:90px;text-align:center;" onkeydown="if(event.key==='Enter') tryUnlock();">
+            <button class="submit-btn" style="margin-top:0;" onclick="tryUnlock()">${t("btn_unlock")}</button>
+          </div>
+          <div id="pin-error" style="color:var(--st-urgent);font-size:12px;margin-top:8px;"></div>
+        </div>
+        ${disclaimer}
+      `;
+    }
+    return `
+      <div class="divider"></div>
+      <span class="eyebrow">${t("sensitive_heading")} <button class="legend-btn" onclick="lockCredentials()" title="${t("hide_again_title")}">🔒</button></span>
+      <div class="field-grid" style="margin-top:12px;">
+        <div class="field"><span class="k">PASW MYGNV</span><span class="v mono">${c.pasw_mygnv || "—"}</span></div>
+        <div class="field"><span class="k">PASWA MAIL</span><span class="v mono">${c.paswa_mail || "—"}</span></div>
+        <div class="field"><span class="k">GNV 2</span><span class="v mono">${c.gnv2 || "—"}</span></div>
+        <div class="field"><span class="k">MAIL (2nd)</span><span class="v mono">${c.email2 || "—"}</span></div>
+        <div class="field"><span class="k">PASWA</span><span class="v mono">${c.paswa2 || "—"}</span></div>
+      </div>
+      <div class="credential-note" style="margin-top:10px;">${t("sensitive_misalignment_note")}</div>
+      ${disclaimer}
+    `;
+  }
+
+  function tryUnlock(){
+    const val = document.getElementById("pin-input").value;
+    if (val === "0861"){
+      credentialsUnlocked = true;
+      try { sessionStorage.setItem("morchid_unlocked", "1"); } catch(e){}
+      if (currentDrawerClientId != null) openClient(currentDrawerClientId);
+    } else {
+      document.getElementById("pin-error").textContent = t("pin_error_incorrect");
+    }
+  }
+  function lockCredentials(){
+    credentialsUnlocked = false;
+    try { sessionStorage.removeItem("morchid_unlocked"); } catch(e){}
+    if (currentDrawerClientId != null) openClient(currentDrawerClientId);
+  }
+
+  function openClient(id){
+    currentDrawerClientId = id;
+    const c = clients.find(x => x.id === id);
+    const dd = daysUntil(c.passportExp);
+    const warn = isUrgent(c.passportExp);
+    const cat = categorize(c.vehicle);
+    const catInfo = catMeta(cat.code);
+    document.getElementById("drawer-body").innerHTML = `
+      <div class="eyebrow">${c.nat || t("nationality_unknown")} · ${t("driver_file_suffix")}</div>
+      <h2>${c.first} ${c.last}</h2>
+      <div class="route-sub">${c.stage ? `${ROUTE_LABEL_BY_LANG[LANG][c.route]} · ${t("stage_"+c.stage)}` : t("no_active_quote")}</div>
+
+      <div class="field-grid">
+        <div class="field"><span class="k">${t("th_dob")}</span><span class="v mono">${c.dob || `<span class="missing">${t("missing")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("th_nation")}</span><span class="v">${c.nat || `<span class="missing">${t("missing")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("field_passport_no")}</span><span class="v mono">${c.passport || `<span class="missing">${t("missing")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("th_passport_exp")}</span><span class="v mono" style="${warn?'color:var(--st-urgent);font-weight:600;':''}">${c.passportExp ? c.passportExp + (warn?` — ${dd} ${LANG==='it'?'giorni':LANG==='ar'?'يومًا':'days'}`:``) : `<span class="missing">${t("missing")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("th_vehicle")}</span><span class="v mono">${c.vehicle || `<span class="missing">${t("none_on_file")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("th_category")} <button class="legend-btn" onclick="openLegend()" title="${t("legend_btn_title")}">?</button></span><span class="v">${catChipHtml(cat)}${catInfo ? ` <span style="color:var(--ink-dim);font-size:11.5px;">${catInfo.label}</span>` : ``}</span></div>
+        <div class="field"><span class="k">${t("th_plate")}</span><span class="v mono">${c.plate || `<span class="missing">${t("none_on_file")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("th_phone")}</span><span class="v mono">${c.phone || `<span class="missing">${t("missing")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("field_meridionale_no_field")}</span><span class="v mono">${c.mer || "—"}</span></div>
+        <div class="field"><span class="k">${t("field_mygnv_account")}</span><span class="v mono">${c.gnv || `<span class="missing">${t("missing")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("th_email")}</span><span class="v mono">${c.email || `<span class="missing">${t("missing")}</span>`}</span></div>
+        <div class="field"><span class="k">${t("field_booking_ref")}</span><span class="v mono">${c.ref || "—"}</span></div>
+      </div>
+
+      ${cat.confidence === "review" ? `<div class="credential-note">${t("category_not_confirmed_prefix")}${cat.note}</div>` : ``}
+
+      ${sensitiveSectionHtml(c)}
+
+      <div class="divider"></div>
+      <span class="eyebrow">${t("current_quotation_heading")}</span>
+      <div class="field-grid" style="margin-top:12px;">
+        <div class="field"><span class="k">${t("field_route")}</span><span class="v mono">${c.route ? ROUTE_LABEL_BY_LANG[LANG][c.route] : t("not_quoted_yet")}</span></div>
+        <div class="field"><span class="k">${t("field_fare")}</span><span class="v mono">${c.price ? "€"+c.price : t("not_quoted_yet")}</span></div>
+        <div class="field"><span class="k">${t("field_category_on_quote")}</span><span class="v">${c.category ? catChipHtml({code:c.category, confidence:"confirmed", note:t("category_on_quote_note")}) : t("not_quoted_yet")}</span></div>
+        <div class="field"><span class="k">${t("field_seat_accom")}</span><span class="v mono">${c.accom ? `${c.accom} — ${ACCOM_LABEL[c.accom] || ""}` : t("not_set")}</span></div>
+        ${(c.stage === "Confirmed" || c.stage === "Booked") ? `
+        <div class="field"><span class="k">${t("field_payment")}</span><span class="v">
+          ${c.paid ? `<span class="paid-pill">${t("pill_paid")}</span>` : `<span class="unpaid-pill">${t("pill_not_paid")}</span>`}
+          <button class="pay-btn" style="margin-left:8px;" onclick="togglePaid(${c.id})">${c.paid ? t("btn_mark_unpaid") : t("btn_mark_paid")}</button>
+        </span></div>` : ``}
+      </div>
+      <button class="submit-btn" style="margin-top:16px;width:100%;justify-content:center;" onclick="goToQuoteFor(${c.id})">${c.stage ? t("btn_update_quotation") : t("btn_start_quotation")} ${ARROW()}</button>
+    `;
+    document.getElementById("drawer").classList.add("open");
+    document.getElementById("overlay").classList.add("open");
+  }
+  function closeDrawer(){
+    document.getElementById("drawer").classList.remove("open");
+    document.getElementById("overlay").classList.remove("open");
+  }
+
+  function openLegend(){
+    document.getElementById("legend-body").innerHTML = `
+      <h2>${t("legend_title")}</h2>
+      <div class="route-sub">${t("legend_sub")}</div>
+      <div class="divider"></div>
+      ${VEHICLE_CATEGORIES.map(c => `
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <span class="chip cat-chip ${c.code === 'CARGO' ? 'review' : 'confirmed'}" style="cursor:default;">${c.code}</span>
+            <div style="margin-top:6px;font-size:13px;">${c.label}</div>
+          </div>
+          <div class="mono" style="color:var(--ink-dim);font-size:11.5px;text-align:right;max-width:150px;">${c.range}</div>
+        </div>
+      `).join("")}
+      <div class="credential-note" style="margin-top:16px;">${t("legend_note")}</div>
+    `;
+    document.getElementById("legend").classList.add("open");
+    document.getElementById("overlay").classList.add("open");
+  }
+  function closeLegend(){
+    document.getElementById("legend").classList.remove("open");
+    document.getElementById("overlay").classList.remove("open");
+  }
+
+  function populateQuoteClientPicker(){
+    document.getElementById("q-client").innerHTML = clients.map(c => `<option value="${c.id}">${c.first} ${c.last}${c.plate ? " — "+c.plate : ""}</option>`).join("");
+    document.getElementById("q-category").innerHTML =
+      `<option value="">${t("category_none_option")}</option>` +
+      VEHICLE_CATEGORIES.map(cg => `<option value="${cg.code}">${cg.code} — ${cg.label}</option>`).join("");
+    onQuoteClientChange();
+  }
+
+  function onQuoteClientChange(){
+    const c = clients.find(x => x.id == document.getElementById("q-client").value);
+    if (!c) return;
+    const cat = categorize(c.vehicle);
+    document.getElementById("q-category").value = c.category || cat.code || "";
+    const hint = document.getElementById("q-category-hint");
+    if (c.category){
+      hint.textContent = t("hint_previously_set");
+    } else if (cat.code && cat.confidence === "confirmed"){
+      hint.textContent = t("hint_auto_detected", {vehicle:c.vehicle});
+    } else if (cat.code && cat.confidence === "review"){
+      hint.textContent = t("hint_best_guess", {vehicle:c.vehicle||t("no_vehicle_on_file"), note:cat.note});
+    } else {
+      hint.textContent = t("hint_generic_warn", {note:cat.note});
+    }
+  }
+
+  function goToQuoteFor(id){
+    closeDrawer();
+    showView("quote");
+    document.getElementById("q-client").value = id;
+    onQuoteClientChange();
+    const c = clients.find(x => x.id === id);
+    if (c.route) document.getElementById("q-route").value = c.route;
+    if (c.price) document.getElementById("q-price").value = c.price;
+    if (c.accom) document.getElementById("q-accom").value = c.accom;
+  }
+
+  function buildQuote(){
+    const c = clients.find(x => x.id == document.getElementById("q-client").value);
+    const route = document.getElementById("q-route").value;
+    const date = document.getElementById("q-date").value;
+    const price = document.getElementById("q-price").value;
+    const categoryCode = document.getElementById("q-category").value;
+    const accom = document.getElementById("q-accom").value;
+    if (!price){ showToast(t("toast_enter_fare")); return; }
+    const catInfo = catMeta(categoryCode);
+    const catLine = categoryCode
+      ? `${t("msg_category_label")}${categoryCode} (${catInfo.label})${t("msg_category_confirm_note")}`
+      : t("msg_category_not_set");
+    const accomLine = accom ? `${t("msg_accom_label")}${accom} — ${ACCOM_LABEL[accom] || ""}` : t("msg_accom_not_set");
+    const msg =
+`${t("msg_title")}
+
+${t("msg_driver_label")}${c.first} ${c.last}
+${t("msg_vehicle_label")}${c.vehicle ? c.vehicle + (c.plate ? "  ("+c.plate+")" : "") : t("msg_passenger_no_vehicle")}
+${catLine}
+${accomLine}
+${t("msg_route_label")}${ROUTE_LABEL_BY_LANG[LANG][route]}
+${t("msg_date_label")}${date}
+${t("msg_fare_label")}€${price}${t("msg_fare_suffix")}
+
+${t("msg_reply_confirm")}`;
+    document.getElementById("quotePreview").textContent = msg;
+    document.getElementById("copyBtn").style.display = "inline-flex";
+
+    c.route = route;
+    c.price = Number(price);
+    c.category = categoryCode || null;
+    c.accom = accom || null;
+    if (!c.stage) c.stage = "Requested";
+    if (STAGES.indexOf(c.stage) < STAGES.indexOf("Quoted")) c.stage = "Quoted";
+    renderBoard("dash-board");
+    renderBoard("pipeline-board");
+    renderClients(document.getElementById("clientSearch").value);
+    updateStats();
+    renderFinance();
+    persistAddedClients();
+    showToast(t("toast_logged_pipeline", {stage:t("stage_"+c.stage)}));
+  }
+
+  function copyQuote(){
+    const text = document.getElementById("quotePreview").textContent;
+    navigator.clipboard?.writeText(text).then(() => showToast(t("toast_copied")))
+      .catch(() => showToast(t("toast_copy_failed")));
+  }
+
+  let toastTimer;
+  function showToast(text){
+    const t = document.getElementById("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  applyI18n();
+  renderBoard("dash-board");
+  renderBoard("pipeline-board");
+  renderClients();
+  updateStats();
+  renderFinance();
+  populateQuoteClientPicker();
+</script>
+
+</html>
