@@ -300,11 +300,16 @@
   }
   .live-fare-btn:hover{ background:var(--accent); color:var(--accent-ink); }
 
-  .live-fare-results{ margin-top:10px; }
+  .live-fare-results{ margin-top:10px; max-height:360px; overflow-y:auto; }
+  .live-fare-results .lf-group{ margin-bottom:10px; }
+  .live-fare-results .lf-group-title{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.04em;
+    color:var(--ink-dim); font-weight:700; margin:0 0 4px 2px;
+  }
   .live-fare-results .lf-row{
     display:flex; justify-content:space-between; align-items:center;
-    padding:8px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px;
-    background:var(--surface-2); font-size:13px;
+    padding:6px 10px; border:1px solid var(--border); border-radius:8px; margin-bottom:4px;
+    background:var(--surface-2); font-size:12px;
   }
   .live-fare-results .lf-cat{ font-weight:600; color:var(--ink); }
   .live-fare-results .lf-price{ color:var(--accent); font-weight:700; }
@@ -1035,13 +1040,19 @@ function closeNewClient(){
 
   const GNV_PROXY_BASE = "https://morchid-fare-proxy.vercel.app/api/fare";
 
-  const GNV_CATEGORY_LABEL = {
-    CAB: { en: "Cabin", it: "Cabina", ar: "كابينة" },
-    SUI: { en: "Suite", it: "Suite", ar: "جناح" },
-    POL: { en: "Single seat", it: "Posto singolo", ar: "مقعد فردي" },
+  const GNV_GROUP_LABEL = {
+    PLA: { en: "Single seat", it: "Posto singolo", ar: "مقعد فردي" },
+    CCA: { en: "Inside cabin", it: "Cabina interna", ar: "كابينة داخلية" },
+    PPE: { en: "External cabin", it: "Cabina esterna", ar: "كابينة خارجية" },
+    STE: { en: "Suite", it: "Suite", ar: "جناح" },
   };
 
-  const GNV_PRICED_VEHICLE_CLASSES = new Set(["A0", "A1", "A2", "V1", "V2", "V3", "V4", "VR1"]);
+  const GNV_PRICED_VEHICLE_CLASSES = new Set([
+    "A0", "A1", "A2", "A3",
+    "V1", "V2", "V3", "V4",
+    "VR1", "VR2", "VR3", "VR4",
+    "C1", "MOTO",
+  ]);
 
   function checkLiveFare(){
     const route = document.getElementById("q-route").value;
@@ -1060,17 +1071,20 @@ function closeNewClient(){
     fetch(proxyUrl)
       .then(res => { if (!res.ok) throw new Error("bad status"); return res.json(); })
       .then(data => {
-        if (!data || !data.categories || !data.categories.length){
+        if (!data || !data.groups || !data.groups.length){
           box.innerHTML = `<div class="lf-error">${t("live_fare_none")}</div>`;
           return;
         }
-        const rows = data.categories.map(cat => {
-          const label = (GNV_CATEGORY_LABEL[cat.code] && GNV_CATEGORY_LABEL[cat.code][LANG]) || cat.name;
-          return `<div class="lf-row"><span class="lf-cat">${label}</span><span class="lf-price">${t("live_fare_from")} €${Math.round(cat.priceOffer)}</span></div>`;
+        const groups = data.groups.map(group => {
+          const groupLabel = (GNV_GROUP_LABEL[group.code] && GNV_GROUP_LABEL[group.code][LANG]) || group.name;
+          const items = group.items.map(item => {
+            return `<div class="lf-row"><span class="lf-cat">${item.name}</span><span class="lf-price">€${Math.round(item.priceOffer)}</span></div>`;
+          }).join("");
+          return `<div class="lf-group"><div class="lf-group-title">${groupLabel}</div>${items}</div>`;
         }).join("");
         const noteKey = data.vehicleIncluded ? "live_fare_note_with_vehicle" : "live_fare_note_passenger_only";
         const note = `<div class="lf-note">${t(noteKey)}</div>`;
-        box.innerHTML = rows + note + `<a class="lf-continue" href="${gnvDeepLink(code, date, vehicleClass)}" target="_blank" rel="noopener">${t("live_fare_continue")} &#8599;</a>`;
+        box.innerHTML = groups + note + `<a class="lf-continue" href="${gnvDeepLink(code, date, vehicleClass)}" target="_blank" rel="noopener">${t("live_fare_continue")} &#8599;</a>`;
       })
       .catch(() => {
         box.innerHTML = `<div class="lf-error">${t("live_fare_error")}</div>`;
@@ -1092,6 +1106,11 @@ function closeNewClient(){
     "code": "A2",
     "label": "Car/SUV, tall",
     "range": "< 4.99 m · 1.90–2.79 m H"
+  },
+  {
+    "code": "A3",
+    "label": "Car, very tall",
+    "range": "< 4.99 m · 2.80–4.20 m H"
   },
   {
     "code": "V1",
@@ -1117,6 +1136,31 @@ function closeNewClient(){
     "code": "VR1",
     "label": "Vehicle + trailer",
     "range": "≤ 6.99 m · < 4.20 m H"
+  },
+  {
+    "code": "VR2",
+    "label": "Vehicle + trailer, long",
+    "range": "7.00–8.99 m · < 4.20 m H"
+  },
+  {
+    "code": "VR3",
+    "label": "Vehicle + trailer, longer",
+    "range": "9.00–10.99 m · < 4.20 m H"
+  },
+  {
+    "code": "VR4",
+    "label": "Vehicle + trailer, longest",
+    "range": "11–14 m · < 4.20 m H"
+  },
+  {
+    "code": "C1",
+    "label": "Camper / motorhome",
+    "range": "up to 9 m · < 4.20 m H"
+  },
+  {
+    "code": "MOTO",
+    "label": "Motorcycle",
+    "range": "all motorcycles and mopeds"
   },
   {
     "code": "CARGO",
