@@ -314,6 +314,7 @@
   }
   .live-fare-results .lf-continue:hover{ text-decoration:underline; }
   .live-fare-results .lf-loading, .live-fare-results .lf-error{ font-size:13px; color:var(--ink-dim); padding:6px 2px; }
+  .live-fare-results .lf-note{ font-size:12px; color:var(--ink-dim); padding:4px 2px 8px; }
 
   .stub{
     border:1px dashed var(--border); border-radius:10px; padding:18px; background:var(--surface-2);
@@ -495,7 +496,7 @@
           </div>
           <div class="form-row">
             <button class="live-fare-btn" type="button" onclick="checkLiveFare()">&#128269; <span data-i18n="btn_check_live_fare">Check live fare on GNV</span> &#8599;</button>
-            <div class="hint" data-i18n="hint_check_live_fare">Shows the real per-category passenger fare for this exact route and date, pulled live from GNV — not a guess. Vehicle prices still need GNV's own page, since that needs an exact make/model/year this tool can't fill in for you.</div>
+            <div class="hint" data-i18n="hint_check_live_fare">Shows the real per-category fare for this exact route and date, pulled live from GNV — not a guess. Select a vehicle category above first to include the vehicle in the price; otherwise this shows passenger-only.</div>
             <div class="live-fare-results" id="liveFareResults"></div>
           </div>
           <div class="form-row">
@@ -672,13 +673,15 @@
       field_driver:"Driver", field_vehicle_category:"Vehicle category", field_route:"Route", field_travel_date:"Travel date",
       field_seat_accom:"Seat / accommodation",
       btn_check_live_fare:"Check live fare on GNV",
-      hint_check_live_fare:"Shows the real per-category passenger fare for this exact route and date, pulled live from GNV — not a guess. Vehicle prices still need GNV's own page, since that needs an exact make/model/year this tool can't fill in for you.",
+      hint_check_live_fare:"Shows the real per-category fare for this exact route and date, pulled live from GNV — not a guess. Select a vehicle category above first to include the vehicle in the price; otherwise this shows passenger-only.",
       toast_live_fare_missing:"Pick a route and date first",
       live_fare_loading:"Checking live fares on GNV…",
       live_fare_from:"from",
       live_fare_none:"No sailing found for this route and date",
       live_fare_continue:"Continue booking on GNV",
       live_fare_error:"Couldn't load live prices right now",
+      live_fare_note_with_vehicle:"Includes the selected vehicle category — same route, date and size as this quote.",
+      live_fare_note_passenger_only:"Passenger-only price — select a vehicle category above to include the vehicle.",
       hint_accom:"Exact codes read off your GNV agent portal (Tanger–Genova search) — not the public gnv.it site. Fares shown there were for that one sailing/date, so no price is pre-filled here; check the live fare each time. Méridionale's own codes weren't checked, so verify separately for the TNG–BCN route.",
       field_fare_quoted:"Fare quoted (EUR)", hint_fare_quoted:"Vehicle + driver, one way, as shown on the carrier's booking site",
       btn_generate_quotation:"Generate quotation", whatsapp_eyebrow:"WhatsApp-ready message",
@@ -742,13 +745,15 @@
       field_driver:"Autista", field_vehicle_category:"Categoria veicolo", field_route:"Rotta", field_travel_date:"Data di viaggio",
       field_seat_accom:"Posto / sistemazione",
       btn_check_live_fare:"Controlla la tariffa in tempo reale su GNV",
-      hint_check_live_fare:"Mostra la tariffa passeggero reale per categoria, per questa esatta rotta e data, presa in diretta da GNV — non una stima. Le tariffe veicolo richiedono ancora la pagina di GNV, perché serve marca/modello/anno esatti che questo strumento non può compilare per te.",
+      hint_check_live_fare:"Mostra la tariffa reale per categoria, per questa esatta rotta e data, presa in diretta da GNV — non una stima. Seleziona prima una categoria di veicolo sopra per includerlo nel prezzo; altrimenti viene mostrato il prezzo solo passeggero.",
       toast_live_fare_missing:"Seleziona prima una rotta e una data",
       live_fare_loading:"Verifica tariffe in tempo reale su GNV…",
       live_fare_from:"da",
       live_fare_none:"Nessuna partenza trovata per questa rotta e data",
       live_fare_continue:"Continua la prenotazione su GNV",
       live_fare_error:"Impossibile caricare i prezzi in tempo reale ora",
+      live_fare_note_with_vehicle:"Include la categoria di veicolo selezionata — stessa rotta, data e dimensione di questo preventivo.",
+      live_fare_note_passenger_only:"Prezzo solo passeggero — seleziona una categoria di veicolo sopra per includerlo.",
       hint_accom:"Codici esatti letti dal tuo portale agenti GNV (ricerca Tangeri–Genova) — non dal sito pubblico gnv.it. Le tariffe mostrate lì erano per quella specifica partenza/data, quindi qui non viene precompilato alcun prezzo; controlla sempre la tariffa in tempo reale. I codici di Méridionale non sono stati verificati, quindi controllali separatamente per la rotta TNG–BCN.",
       field_fare_quoted:"Tariffa indicata (EUR)", hint_fare_quoted:"Veicolo + autista, sola andata, come indicato sul sito di prenotazione del vettore",
       btn_generate_quotation:"Genera preventivo", whatsapp_eyebrow:"Messaggio pronto per WhatsApp",
@@ -812,13 +817,15 @@
       field_driver:"السائق", field_vehicle_category:"فئة المركبة", field_route:"المسار", field_travel_date:"تاريخ السفر",
       field_seat_accom:"المقعد / مكان الإقامة",
       btn_check_live_fare:"تحقق من السعر المباشر على GNV",
-      hint_check_live_fare:"يعرض سعر الراكب الحقيقي لكل فئة، لهذا المسار والتاريخ بالضبط، مباشرة من GNV — وليس تخمينًا. أسعار المركبات لا تزال تحتاج صفحة GNV نفسها، لأنها تتطلب ماركة/موديل/سنة بالضبط لا يمكن لهذه الأداة تعبئتها نيابة عنك.",
+      hint_check_live_fare:"يعرض السعر الحقيقي لكل فئة، لهذا المسار والتاريخ بالضبط، مباشرة من GNV — وليس تخمينًا. اختر فئة مركبة أعلاه أولاً لتضمين المركبة في السعر؛ وإلا يُعرض سعر الراكب فقط.",
       toast_live_fare_missing:"اختر مسارًا وتاريخًا أولاً",
       live_fare_loading:"جارٍ التحقق من الأسعار المباشرة على GNV…",
       live_fare_from:"ابتداءً من",
       live_fare_none:"لم يتم العثور على رحلة لهذا المسار والتاريخ",
       live_fare_continue:"متابعة الحجز على GNV",
       live_fare_error:"تعذر تحميل الأسعار المباشرة الآن",
+      live_fare_note_with_vehicle:"يشمل فئة المركبة المحددة — نفس المسار والتاريخ والحجم لهذا العرض.",
+      live_fare_note_passenger_only:"سعر الراكب فقط — اختر فئة مركبة أعلاه لتضمين المركبة.",
       hint_accom:"رموز دقيقة مأخوذة من بوابة وكلاء GNV الخاصة بك (بحث طنجة–جنوة) — وليس من موقع gnv.it العام. الأسعار المعروضة هناك كانت لتلك الرحلة/التاريخ المحدد فقط، لذلك لا يتم تعبئة أي سعر هنا مسبقًا؛ تحقق من السعر المباشر في كل مرة. لم يتم التحقق من رموز Méridionale الخاصة بها، لذا تحقق منها بشكل منفصل لمسار TNG–BCN.",
       field_fare_quoted:"السعر المعروض (يورو)", hint_fare_quoted:"المركبة + السائق، اتجاه واحد، كما هو موضح على موقع حجز الناقل",
       btn_generate_quotation:"إنشاء عرض السعر", whatsapp_eyebrow:"رسالة جاهزة لواتساب",
@@ -1010,7 +1017,7 @@ function closeNewClient(){
     "TNG–BCN": "NB",
   };
 
-  function gnvDeepLink(code, date){
+  function gnvDeepLink(code, date, vehicleClass){
     const params = new URLSearchParams({
       outwardRouteCode: code,
       outwardDepartureDate: date,
@@ -1022,6 +1029,7 @@ function closeNewClient(){
       outwardNSmallPets: "0",
       hasResidentFare: "false",
     });
+    if (vehicleClass) params.set("outwardVehicles", "class:" + vehicleClass + "|quantity:1");
     return "https://www.gnv.it/en/accommodation?" + params.toString();
   }
 
@@ -1033,6 +1041,8 @@ function closeNewClient(){
     POL: { en: "Single seat", it: "Posto singolo", ar: "مقعد فردي" },
   };
 
+  const GNV_PRICED_VEHICLE_CLASSES = new Set(["A0", "A1", "A2", "V1", "V2", "V3", "V4", "VR1"]);
+
   function checkLiveFare(){
     const route = document.getElementById("q-route").value;
     const date = document.getElementById("q-date").value;
@@ -1040,8 +1050,12 @@ function closeNewClient(){
     const box = document.getElementById("liveFareResults");
     if (!code || !date){ showToast(t("toast_live_fare_missing")); return; }
 
+    const rawCategoryCode = document.getElementById("q-category").value;
+    const vehicleClass = GNV_PRICED_VEHICLE_CLASSES.has(rawCategoryCode) ? rawCategoryCode : "";
+
     box.innerHTML = `<div class="lf-loading">${t("live_fare_loading")}</div>`;
-    const proxyUrl = GNV_PROXY_BASE + "?route=" + encodeURIComponent(code) + "&date=" + encodeURIComponent(date);
+    let proxyUrl = GNV_PROXY_BASE + "?route=" + encodeURIComponent(code) + "&date=" + encodeURIComponent(date);
+    if (vehicleClass) proxyUrl += "&vehicleClass=" + encodeURIComponent(vehicleClass);
 
     fetch(proxyUrl)
       .then(res => { if (!res.ok) throw new Error("bad status"); return res.json(); })
@@ -1054,7 +1068,9 @@ function closeNewClient(){
           const label = (GNV_CATEGORY_LABEL[cat.code] && GNV_CATEGORY_LABEL[cat.code][LANG]) || cat.name;
           return `<div class="lf-row"><span class="lf-cat">${label}</span><span class="lf-price">${t("live_fare_from")} €${Math.round(cat.priceOffer)}</span></div>`;
         }).join("");
-        box.innerHTML = rows + `<a class="lf-continue" href="${gnvDeepLink(code, date)}" target="_blank" rel="noopener">${t("live_fare_continue")} &#8599;</a>`;
+        const noteKey = data.vehicleIncluded ? "live_fare_note_with_vehicle" : "live_fare_note_passenger_only";
+        const note = `<div class="lf-note">${t(noteKey)}</div>`;
+        box.innerHTML = rows + note + `<a class="lf-continue" href="${gnvDeepLink(code, date, vehicleClass)}" target="_blank" rel="noopener">${t("live_fare_continue")} &#8599;</a>`;
       })
       .catch(() => {
         box.innerHTML = `<div class="lf-error">${t("live_fare_error")}</div>`;
