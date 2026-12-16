@@ -286,6 +286,7 @@
   .form-row select:focus, .form-row input:focus{ border-color:var(--accent); }
   .form-row .hint{ font-size:11px; color:var(--ink-dim); }
   .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .three-col{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
   .submit-btn{
     all:unset; display:inline-flex; align-items:center; gap:8px; margin-top:4px;
     background:var(--accent); color:var(--accent-ink); font-weight:600; font-size:13.5px;
@@ -485,7 +486,7 @@
             <select id="q-category"></select>
             <div class="hint" id="q-category-hint"></div>
           </div>
-          <div class="two-col">
+          <div class="three-col">
             <div class="form-row">
               <label data-i18n="field_route">Route</label>
               <select id="q-route">
@@ -493,6 +494,13 @@
                 <option value="TNG–SET">Tanger Med → Sète (GNV)</option>
                 <option value="NDR–GOA">Nador → Genova (GNV)</option>
                 <option value="TNG–BCN">Tanger Med → Barcelona (Meridionale)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label data-i18n="field_direction">Direction</label>
+              <select id="q-direction">
+                <option value="toEurope" data-i18n="direction_to_europe">Morocco → Europe</option>
+                <option value="toMorocco" data-i18n="direction_to_morocco">Europe → Morocco</option>
               </select>
             </div>
             <div class="form-row">
@@ -677,6 +685,7 @@
       pipeline_title:"Pipeline", pipeline_sub:"Empty until you log a quote — go to Clients, open a driver and raise a quotation to add them here",
       quote_title:"New Quotation", quote_sub:"Check the live fare on MyGNV / Meridionale first, then enter it below",
       field_driver:"Driver", field_vehicle_category:"Vehicle category", field_route:"Route", field_travel_date:"Travel date",
+      field_direction:"Direction", direction_to_europe:"Morocco → Europe", direction_to_morocco:"Europe → Morocco",
       field_seat_accom:"Seat / accommodation",
       btn_check_live_fare:"Check live fare on GNV",
       hint_check_live_fare:"Shows the real per-category fare for this exact route and date, pulled live from GNV — not a guess. Select a vehicle category above first to include the vehicle in the price; otherwise this shows passenger-only.",
@@ -750,6 +759,7 @@
       pipeline_title:"Pipeline", pipeline_sub:"Vuota finché non registri un preventivo — vai su Clienti, apri un autista e crea un preventivo per aggiungerlo qui",
       quote_title:"Nuovo preventivo", quote_sub:"Controlla prima la tariffa in tempo reale su MyGNV / Meridionale, poi inseriscila qui sotto",
       field_driver:"Autista", field_vehicle_category:"Categoria veicolo", field_route:"Rotta", field_travel_date:"Data di viaggio",
+      field_direction:"Direzione", direction_to_europe:"Marocco → Europa", direction_to_morocco:"Europa → Marocco",
       field_seat_accom:"Posto / sistemazione",
       btn_check_live_fare:"Controlla la tariffa in tempo reale su GNV",
       hint_check_live_fare:"Mostra la tariffa reale per categoria, per questa esatta rotta e data, presa in diretta da GNV — non una stima. Seleziona prima una categoria di veicolo sopra per includerlo nel prezzo; altrimenti viene mostrato il prezzo solo passeggero.",
@@ -823,6 +833,7 @@
       pipeline_title:"مسار الحجوزات", pipeline_sub:"فارغ إلى أن تسجل عرض سعر — اذهب إلى العملاء، افتح ملف سائق وأنشئ عرض سعر لإضافته هنا",
       quote_title:"عرض سعر جديد", quote_sub:"تحقق أولاً من السعر المباشر على MyGNV / Meridionale، ثم أدخله أدناه",
       field_driver:"السائق", field_vehicle_category:"فئة المركبة", field_route:"المسار", field_travel_date:"تاريخ السفر",
+      field_direction:"الاتجاه", direction_to_europe:"المغرب ← أوروبا", direction_to_morocco:"أوروبا ← المغرب",
       field_seat_accom:"المقعد / مكان الإقامة",
       btn_check_live_fare:"تحقق من السعر المباشر على GNV",
       hint_check_live_fare:"يعرض السعر الحقيقي لكل فئة، لهذا المسار والتاريخ بالضبط، مباشرة من GNV — وليس تخمينًا. اختر فئة مركبة أعلاه أولاً لتضمين المركبة في السعر؛ وإلا يُعرض سعر الراكب فقط.",
@@ -1017,13 +1028,14 @@ function closeNewClient(){
     SFS:  "Suite deluxe x3, late check-out (Deluxe suite for 3, late check-out)",
   };
 
-  // Verified against GNV's own public route table (gnv.it/middleware/api/v4/entities/routes), 2026-12-15 —
+  // Verified against GNV's own public route table (gnv.it/middleware/api/v4/entities/routes), 2026-12-16 —
   // not guessed: each code is the real routeId GNV's booking engine expects for that direction.
+  // toEurope = Morocco port → Europe port (routeId's reverseRouteId in GNV's table); toMorocco = the forward routeId.
   const GNV_ROUTE_CODE = {
-    "TNG–GOA": "NG",
-    "TNG–SET": "NS",
-    "NDR–GOA": "DG",
-    "TNG–BCN": "NB",
+    "TNG–GOA": { toEurope: "NG", toMorocco: "GN" },
+    "TNG–SET": { toEurope: "NS", toMorocco: "SN" },
+    "NDR–GOA": { toEurope: "DG", toMorocco: "GD" },
+    "TNG–BCN": { toEurope: "NB", toMorocco: "BN" },
   };
 
   function gnvDeepLink(code, date, vehicleClass){
@@ -1061,7 +1073,9 @@ function closeNewClient(){
   function checkLiveFare(){
     const route = document.getElementById("q-route").value;
     const date = document.getElementById("q-date").value;
-    const code = GNV_ROUTE_CODE[route];
+    const direction = document.getElementById("q-direction").value === "toMorocco" ? "toMorocco" : "toEurope";
+    const codes = GNV_ROUTE_CODE[route];
+    const code = codes && codes[direction];
     const box = document.getElementById("liveFareResults");
     if (!code || !date){ showToast(t("toast_live_fare_missing")); return; }
 
